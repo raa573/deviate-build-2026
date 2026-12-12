@@ -31,3 +31,13 @@ Start with the `tavily-search` skill.
 - **Environment & tooling:** Python is managed with `uv`. Run `uv sync` once, then `uv run <command>`. Secrets live in `.env` (see `.env.example`) — never commit or print their values.
 - **Style:** keep examples short and hackable. One notebook or script should show one clear idea.
 - **Build Day projects:** the ideas in `IDEAS.md` under "More ideas" and the demo questions in the scripts are illustrations only. Do not propose them as the builder's project. Ask which track and problem area they picked, then help them build that.
+
+## Deviate team board tasks
+
+The founders assign work on the Deviate team board (https://claude.ai/artifact/68UiHMpns4viHGKQfE9zvU). Every board task is copied here as a GitHub issue labeled `board-task` and assigned to its owner, and the two stay in sync every few minutes.
+
+- **At the start of every session**, run `gh issue list --label board-task --assignee @me --state open` and tell your teammate what is waiting for them. Issues labeled `open-to-claim` have no owner yet; your teammate claims them on the board.
+- **Plan before you build.** Read the issue, reply to your teammate with a plan of at most five bullets, and wait for their approval before changing anything.
+- **Report on the issue.** Post progress as comments on the issue. A line that starts with `Status: planning`, `Status: in progress`, `Status: in review` or `Status: done` moves the task on the board, and board input shows up here as comments.
+- **Ship through a pull request** from your own branch, with `Board task t04` (the board task id) in the title and `Closes #` plus the issue number in the description.
+- **This project is public.** Never put keys, passwords, customer details or anything from an employer's systems in an issue, a comment or a commit.
