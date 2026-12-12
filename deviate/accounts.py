@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import logging
 import os
+import time
+from collections import defaultdict, deque
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -29,6 +31,17 @@ FOOD_TYPE = {
 # Our plan steps, matched to the steps providers are listed under.
 PROVIDER_STEP = {
     "advisor": "funding",
+    "legal": "legal",
+    "insurance": "insurance",
+    "budget": "accounting",
+    "funding": "funding",
+    "site-shortlist": "real estate",
+    "lease": "legal",
+    "extras": "legal",
+    "buildout-chicago": "equipment",
+    "buildout-local": "equipment",
+    "hire": "accounting",
+    "allergen": "food safety training",
     "structure": "legal",
     "tax": "accounting",
     "cert-chicago": "food safety training",
@@ -38,7 +51,62 @@ PROVIDER_STEP = {
     "zoning-suburb": "real estate",
     "kitchen": "kitchen",
     "truck-chicago": "equipment",
+    "retail-chicago": "legal",
+    "truck-kitchen-chicago": "legal",
+    "caterer-chicago": "legal",
+    "packaged-chicago": "legal",
+    "state-permit": "legal",
+    "food-evanston": "legal",
+    "food-skokie": "legal",
+    "food-oakpark": "legal",
+    "food-stickney": "legal",
+    "food-suburb": "legal",
+    "plan-review-county": "legal",
+    "food-county": "legal",
+    "truck-county": "legal",
+    "gbl-county": "legal",
+    "packaged-local": "legal",
+    "truck-fire-chicago": "equipment",
 }
+# In memory, so each Vercel server copy counts separately.
+SIGNIN_LIMIT = 10
+SIGNIN_WINDOW = 3600
+_signin_hits: dict[str, deque] = defaultdict(deque)
+NAMED_PLACES = (
+    ("oak park", "oakpark"),
+    ("oakpark", "oakpark"),
+    ("evanston", "evanston"),
+    ("skokie", "skokie"),
+    ("stickney", "stickney"),
+    ("unincorporated", "unincorporated"),
+)
+SUBURB_PLACES = {"suburb", "evanston", "skokie", "oakpark", "stickney", "unincorporated"}
+
+
+def limit_signin(request: Request) -> None:
+    visitor = request.headers.get("x-forwarded-for") if os.getenv("VERCEL") else None
+    if not visitor:
+        visitor = request.client.host if request.client else "unknown"
+    hits = _signin_hits[visitor]
+    now = time.time()
+    while hits and hits[0] < now - SIGNIN_WINDOW:
+        hits.popleft()
+    if len(hits) >= SIGNIN_LIMIT:
+        raise HTTPException(429, "You have reached the hourly limit for sign-in attempts. Try again later.")
+    hits.append(now)
+
+
+def saved_place(saved: dict) -> str:
+    if saved["area_kind"] == "chicago":
+        return "chicago"
+    stored = saved.get("vibe")
+    if stored in SUBURB_PLACES:
+        return stored
+    neighborhood = (saved.get("neighborhood") or "").casefold()
+    for name, place in NAMED_PLACES:
+        if name in neighborhood:
+            return place
+    return "suburb"
 
 
 def enabled() -> bool:
@@ -70,6 +138,15 @@ def forget(response: Response) -> None:
     response.delete_cookie("refresh")
 
 
+# Supabase error codes a visitor can understand or act on. Anything else gets a general message.
+SIGNUP_ERRORS = {
+    "over_email_send_rate_limit": "We can't send any more confirmation emails right now. Please try again in an hour. You can keep using your plan without an account.",
+    "email_address_not_authorized": "We can't send a confirmation email to that address yet. You can keep using your plan without an account.",
+    "email_address_invalid": "That email address doesn't look right. Check it and try again.",
+    "weak_password": "Please choose a stronger password.",
+}
+
+
 class Login(BaseModel):
     email: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=6, max_length=200)
@@ -94,11 +171,13 @@ def need_accounts() -> None:
 @router.post("/signup")
 def signup(body: Signup, request: Request, response: Response) -> dict:
     need_accounts()
+    limit_signin(request)
     try:
         payload = auth.signup(body.email, body.password, body.business_name)
     except Exception as exc:
-        log.warning("signup failed: %s", type(exc).__name__)
-        raise HTTPException(400, "We couldn't create that account. Check your details, or sign in if you already have one.")
+        code = getattr(exc, "code", None)
+        log.warning("signup failed: %s %s", type(exc).__name__, code)
+        raise HTTPException(400, SIGNUP_ERRORS.get(code, "We couldn't create that account. Check your details, or sign in if you already have one."))
     if payload["needs_confirmation"]:
         return {"email": body.email, "confirm": True}
     remember(request, response, payload)
@@ -108,6 +187,7 @@ def signup(body: Signup, request: Request, response: Response) -> dict:
 @router.post("/login")
 def login(body: Login, request: Request, response: Response) -> dict:
     need_accounts()
+    limit_signin(request)
     try:
         payload = auth.login(body.email, body.password)
     except Exception as exc:
@@ -149,7 +229,7 @@ def me(request: Request, response: Response) -> dict:
         saved = None
     if saved:
         business = next((k for k, v in FOOD_TYPE.items() if v == saved["food_type"]), None)
-        place = "chicago" if saved["area_kind"] == "chicago" else None
+        place = saved_place(saved)
         saved = {"name": saved["name"], "business": business, "place": place, "area": saved["neighborhood"] or ""}
     return {"email": user["email"], "profile": saved}
 
@@ -166,6 +246,7 @@ def save(body: Profile, request: Request) -> dict:
             food_type=FOOD_TYPE[body.business],
             area_kind="chicago" if body.place == "chicago" else "suburban_cook",
             neighborhood=body.area or None,
+            vibe=body.place or None,
         )
     except Exception as exc:
         log.warning("profile could not be saved: %s", type(exc).__name__)

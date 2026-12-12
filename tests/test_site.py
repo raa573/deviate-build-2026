@@ -1,11 +1,14 @@
 """The combined site, with Supabase, Claude and Tavily replaced by fakes."""
 
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
 import auth
 import profiles
 import scout
+from deviate import accounts
 from deviate import app as site
 
 SESSION = {"user_id": "u1", "email": "a@example.com", "access_token": "A", "refresh_token": "R"}
@@ -16,6 +19,7 @@ def web(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "key")
     site._hits.clear()
+    accounts._signin_hits.clear()
     return TestClient(site.app)
 
 
@@ -90,3 +94,83 @@ def test_hosted_site_secures_cookies_and_limits_each_visitor(web, monkeypatch):
     codes = [web.post("/api/market", json=body, headers={"x-forwarded-for": "1.1.1.1"}).status_code for _ in range(7)]
     assert codes == [200] * 6 + [429]
     assert web.post("/api/market", json=body, headers={"x-forwarded-for": "2.2.2.2"}).status_code == 200
+
+
+def test_listed_provider_steps_map_to_categories():
+    for step in (
+        "retail-chicago", "truck-kitchen-chicago", "caterer-chicago", "packaged-chicago",
+        "state-permit", "food-evanston", "food-skokie", "food-oakpark", "food-stickney",
+        "food-suburb", "plan-review-county", "food-county", "truck-county", "gbl-county",
+        "packaged-local",
+    ):
+        assert accounts.PROVIDER_STEP[step] == "legal"
+    assert accounts.PROVIDER_STEP["truck-fire-chicago"] == "equipment"
+    assert "labels-home" not in accounts.PROVIDER_STEP
+    assert "labels-packaged" not in accounts.PROVIDER_STEP
+
+
+def test_money_searches_use_the_current_year(monkeypatch):
+    class Later(date):
+        @classmethod
+        def today(cls):
+            return date(2031, 6, 1)
+
+    monkeypatch.setattr(scout, "date", Later)
+    sections = scout.sections_for("Tacos", "Food truck", scout.CHICAGO, "Pilsen", "Planning to open")
+    money = next(section for section in sections if section["key"] == "money")
+    assert [q["query"] for q in money["queries"]] == [
+        "Chicago Cook County small business grant loan program 2031",
+        "Chicago food business food truck grant loan microloan 2031",
+    ]
+
+
+def test_saved_suburbs_come_back_selected(signed_in, monkeypatch):
+    saved = {}
+    monkeypatch.setattr(profiles, "save_profile", lambda a, r, **fields: saved.update(fields))
+    monkeypatch.setattr(profiles, "get_profile", lambda a, r: dict(saved))
+
+    def assert_round_trip(place, area):
+        body = {"name": "La Esquina", "business": "truck", "place": place, "area": area}
+        assert signed_in.post("/api/profile", json=body).status_code == 200
+        assert signed_in.get("/api/me").json()["profile"] == body
+
+    for place in ("evanston", "skokie", "oakpark", "stickney", "unincorporated"):
+        assert_round_trip(place, "")
+        assert_round_trip(place, "Main")
+    assert_round_trip("suburb", "Cicero")
+    assert_round_trip("chicago", "Pilsen")
+    saved.clear()
+    saved.update({"name": "La Esquina", "food_type": "food truck", "area_kind": "suburban_cook", "neighborhood": None})
+    assert signed_in.get("/api/me").json()["profile"]["place"] == "suburb"
+    saved["neighborhood"] = "Evanston"
+    assert signed_in.get("/api/me").json()["profile"]["place"] == "evanston"
+
+
+def test_signin_limit_is_separate_from_live_lookups(web, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setattr(auth, "login", lambda email, password: SESSION)
+    monkeypatch.setattr(auth, "signup", lambda email, password, name: {**SESSION, "needs_confirmation": False})
+    headers = {"x-forwarded-for": "9.9.9.9"}
+    login = {"email": "a@example.com", "password": "secret1"}
+    codes = [web.post("/api/login", json=login, headers=headers).status_code for _ in range(10)]
+    assert codes == [200] * 10
+    assert web.post("/api/login", json=login, headers=headers).status_code == 429
+    signup = {**login, "business_name": "La Esquina"}
+    assert web.post("/api/signup", json=signup, headers=headers).status_code == 429
+    assert web.post("/api/login", json=login, headers={"x-forwarded-for": "8.8.8.8"}).status_code == 200
+    monkeypatch.setattr(scout, "build_section", lambda s: {**s, "text": "ok", "sources": [{"url": "u"}]})
+    monkeypatch.setattr(scout, "build_actions", lambda *a: "do this")
+    body = {"business": "truck", "place": "chicago", "area": "Pilsen"}
+    assert web.post("/api/market", json=body, headers=headers).status_code == 200
+
+
+def test_signup_explains_the_email_limit(web, monkeypatch):
+    def fail(email, password, name):
+        error = RuntimeError("internal detail")
+        error.code = "over_email_send_rate_limit"
+        raise error
+
+    monkeypatch.setattr(auth, "signup", fail)
+    body = {"email": "a@example.com", "password": "secret1", "business_name": "Tacos"}
+    r = web.post("/api/signup", json=body)
+    assert r.status_code == 400 and "confirmation emails" in r.text and "internal" not in r.text

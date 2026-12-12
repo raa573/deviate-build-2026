@@ -174,6 +174,237 @@
       "variants": []
     },
     {
+      "id": "start-small",
+      "phase": "Plan",
+      "title": "Decide how small you can start",
+      "why": "A storefront is the most expensive way to find out whether people want your food. A market stall, a pop-up or a shared kitchen lets you test the menu and build regulars first.",
+      "office": {
+        "name": "Your free advisor from step 1",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.score.org/il/chicagoland"
+      },
+      "fee": {
+        "label": "Free",
+        "min": 0,
+        "max": 0
+      },
+      "form": null,
+      "do": [
+        "List the ways you could sell in the next 90 days: a farmers market stall, a pop-up inside another business, catering from a shared kitchen, a truck or cart, or your own space.",
+        "For each one, write down what it costs to start and how many sales a day it needs to pay for itself. The numbers step in your plan gives you the target.",
+        "Pick the cheapest one that still proves the idea. Run it for a season before you sign a lease or buy a truck.",
+        "Ask the market manager or host which license they need from you. In Chicago that is usually a pop-up or special event food license. In unincorporated Cook County it is a temporary food permit, $25 a day.",
+        "Keep a tally of what sells and what people ask for. That record is what a lender or landlord will want to see later."
+      ],
+      "bring": [
+        "Your menu with prices",
+        "Your food safety certificate, once you have it"
+      ],
+      "tip": "Food sold at a market or pop-up still has to be made in a licensed kitchen unless it qualifies as cottage food. City-run farmers markets in Chicago do not accept cottage food made at home, so ask the market before you apply. Fees depend on the license tier and how long it runs.",
+      "help": [
+        "score",
+        "wbdc",
+        "source",
+        "hatchery"
+      ],
+      "sources": [
+        {
+          "label": "City of Chicago: pop-up food licenses",
+          "url": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/popupfood.html"
+        },
+        {
+          "label": "City of Chicago: farmers markets",
+          "url": "https://www.chicago.gov/city/en/depts/dca/supp_info/markets0.html"
+        },
+        {
+          "label": "City of Chicago: shared kitchen licenses",
+          "url": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/sharedkitchen.html"
+        },
+        {
+          "label": "Cook County Public Health: food permits",
+          "url": "https://cookcountypublichealth.org/contact-us/permits-and-licenses/retail-food-establishment-application/"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "farmers market vendor application",
+      "checkable": false,
+      "variants": []
+    },
+    {
+      "id": "budget",
+      "phase": "Plan",
+      "title": "Write a one-page plan and a startup budget",
+      "why": "Lenders, landlords and advisors all ask for this. Writing it also shows you how much money you need before the first sale.",
+      "office": {
+        "name": "U.S. Small Business Administration",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan"
+      },
+      "fee": {
+        "label": "Free",
+        "min": 0,
+        "max": 0
+      },
+      "form": {
+        "label": "SBA business plan templates",
+        "url": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan"
+      },
+      "do": [
+        "Write one paragraph each on what you sell, who buys it, and why they would pick you over what is already nearby.",
+        "List every cost to open: licenses and permits from this plan, equipment, deposits, insurance, first inventory and a sign.",
+        "List your monthly costs once open: rent or kitchen time, ingredients, pay, insurance, loan payments.",
+        "Add three months of monthly costs as a cushion. The total is your startup number.",
+        "Take both pages to your advisor and ask what is missing."
+      ],
+      "bring": [
+        "The fee total from this plan",
+        "Quotes for your biggest purchases"
+      ],
+      "tip": "The license fees in this plan are the small part. Build-out, equipment and the first months of rent are usually where the money goes.",
+      "help": [
+        "score",
+        "wbdc",
+        "harper",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "SBA: write your business plan",
+          "url": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan"
+        },
+        {
+          "label": "SBA: calculate your startup costs",
+          "url": "https://www.sba.gov/business-guide/plan-your-business/calculate-your-startup-costs"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "cottage",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "small business accountant bookkeeper restaurants",
+      "checkable": false,
+      "variants": []
+    },
+    {
+      "id": "legal",
+      "phase": "Plan",
+      "title": "Get free legal help before you sign anything",
+      "why": "A lease or contract can lock you in for years. Law school clinics help small businesses for free or at a low cost.",
+      "office": {
+        "name": "Loyola University Chicago, Business Law Clinic",
+        "address": "25 E. Pearson St., Suite 1005, Chicago 60611",
+        "phone": "312-915-7314",
+        "email": "businesslaw@luc.edu",
+        "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+      },
+      "fee": {
+        "label": "Low cost, or free in some cases",
+        "min": null,
+        "max": null
+      },
+      "form": {
+        "label": "Clinic contact details",
+        "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+      },
+      "bring": [
+        "Any lease or contract you have been offered"
+      ],
+      "tip": "This step is optional. Clinics choose which businesses they can take, so call early.",
+      "help": [],
+      "sources": [
+        {
+          "label": "Illinois Attorney General, university legal services",
+          "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "cottage",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney",
+        "unincorporated"
+      ],
+      "find": "small business attorney for leases and contracts",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "place": [
+              "chicago"
+            ]
+          },
+          "office": {
+            "name": "Institute for Justice Clinic on Entrepreneurship",
+            "address": "6020 S. University Ave., Chicago 60637",
+            "phone": "773-834-3129",
+            "email": "",
+            "url": "https://ij.org/ij-clinic-on-entrepreneurship/"
+          },
+          "fee": {
+            "label": "Free if you qualify",
+            "min": 0,
+            "max": 0
+          },
+          "form": {
+            "label": "Ask for help",
+            "url": "https://ij.org/ij-clinic-on-entrepreneurship/contact/"
+          },
+          "tip": "This step is optional. The clinic helps low-income entrepreneurs in Chicago. If you don't qualify, try Loyola's Business Law Clinic at 312-915-7314.",
+          "sources": [
+            {
+              "label": "Institute for Justice Clinic",
+              "url": "https://ij.org/ij-clinic-on-entrepreneurship/"
+            },
+            {
+              "label": "Illinois Attorney General, university legal services",
+              "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "structure",
       "phase": "Set up the business",
       "title": "Choose a business structure",
@@ -415,6 +646,140 @@
       "variants": []
     },
     {
+      "id": "bank",
+      "phase": "Set up the business",
+      "title": "Open a business bank account",
+      "why": "Keeping business money apart from your own makes taxes simpler and protects the legal wall an LLC gives you.",
+      "office": {
+        "name": "Any bank or credit union",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.sba.gov/business-guide/launch-your-business/open-business-bank-account"
+      },
+      "fee": {
+        "label": "Set by the bank",
+        "min": null,
+        "max": null
+      },
+      "form": null,
+      "do": [
+        "Compare two or three banks or credit unions on monthly fees, minimum balance and cash deposit limits.",
+        "Book an appointment and bring the papers listed below.",
+        "Open a checking account and ask for a debit card in the business name.",
+        "Run every business sale and expense through this account from day one."
+      ],
+      "bring": [
+        "Your EIN letter from the IRS",
+        "Your LLC Articles of Organization or assumed name certificate",
+        "A photo ID",
+        "Your business license, if the bank asks for one"
+      ],
+      "tip": "Many banks waive the monthly fee if you keep a minimum balance. Ask before you open.",
+      "help": [
+        "score",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "SBA: open a business bank account",
+          "url": "https://www.sba.gov/business-guide/launch-your-business/open-business-bank-account"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "cottage",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "small business checking account",
+      "checkable": false,
+      "variants": []
+    },
+    {
+      "id": "funding",
+      "phase": "Set up the business",
+      "title": "Line up your startup money",
+      "why": "Most food businesses open with a mix of savings, help from family and a small loan. Knowing the gap early keeps you from signing a lease you cannot finish paying for.",
+      "office": {
+        "name": "Allies for Community Business",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://a4cb.org"
+      },
+      "fee": {
+        "label": "Free",
+        "min": 0,
+        "max": 0
+      },
+      "form": null,
+      "do": [
+        "Take the startup number from your budget and subtract what you can put in yourself. The rest is your gap.",
+        "Ask your advisor which lenders and grants fit a business your size. Small loans from community lenders are built for first-time owners.",
+        "Check whether a grant round is open before you plan around it. Grants open and close during the year.",
+        "Apply with your one-page plan, your budget and your sales record if you have tested the idea.",
+        "Do not sign a lease or order equipment until the money is committed in writing."
+      ],
+      "bring": [
+        "Your one-page plan and budget",
+        "Two years of personal tax returns",
+        "Bank statements",
+        "Any sales record from markets or pop-ups"
+      ],
+      "tip": "Community lenders to ask about include Allies for Community Business, CNI Microfinance, LISC Chicago and Jewish Free Loan Chicago. Be careful with anyone who charges a fee to find you a grant.",
+      "help": [
+        "a4cb",
+        "source",
+        "wbdc"
+      ],
+      "sources": [
+        {
+          "label": "SBA: fund your business",
+          "url": "https://www.sba.gov/business-guide/plan-your-business/fund-your-business"
+        },
+        {
+          "label": "Allies for Community Business",
+          "url": "https://a4cb.org"
+        },
+        {
+          "label": "Cook County Small Business Source",
+          "url": "https://cookcountysmallbiz.org/business-advising"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "cottage",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "small business loan community lender",
+      "checkable": false,
+      "variants": []
+    },
+    {
       "id": "cert-chicago",
       "phase": "Get trained",
       "title": "Earn a Chicago food sanitation certificate",
@@ -513,6 +878,141 @@
       "variants": []
     },
     {
+      "id": "allergen",
+      "phase": "Get trained",
+      "title": "Take allergen awareness training",
+      "why": "Illinois requires it for certified food managers at restaurants rated high risk, called Category I or Risk 1. Finish within 30 days of starting, then repeat it every 3 years.",
+      "office": {
+        "name": "Accredited training providers",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://dph.illinois.gov/topics-services/food-safety/food-allergies/food-allergen-awareness-training-faq.html"
+      },
+      "fee": {
+        "label": "Set by the training provider",
+        "min": null,
+        "max": null
+      },
+      "form": {
+        "label": "Who needs it and where to find a course",
+        "url": "https://dph.illinois.gov/topics-services/food-safety/food-allergies/food-allergen-awareness-training-faq.html"
+      },
+      "bring": [],
+      "tip": "Your health department sets your risk level. Keep the certificate at the restaurant for inspectors.",
+      "help": [],
+      "sources": [
+        {
+          "label": "Illinois Department of Public Health",
+          "url": "https://dph.illinois.gov/topics-services/food-safety/food-allergies/food-allergen-awareness-training-faq.html"
+        }
+      ],
+      "businesses": [
+        "restaurant"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney",
+        "unincorporated"
+      ],
+      "find": "food allergen awareness training ANSI accredited course",
+      "checkable": false,
+      "variants": []
+    },
+    {
+      "id": "site-shortlist",
+      "phase": "Find your kitchen",
+      "title": "Shortlist addresses worth a visit",
+      "why": "The address decides your rent, your customers and how much construction you pay for. A space that was already a restaurant can save tens of thousands of dollars.",
+      "office": {
+        "name": "Your town's zoning or planning office",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.sba.gov/business-guide/launch-your-business/pick-your-business-location"
+      },
+      "fee": {
+        "label": "Free",
+        "min": 0,
+        "max": 0
+      },
+      "form": null,
+      "do": [
+        "Name the customer you are counting on and where they already are at the hours you plan to open.",
+        "Set a rent ceiling from your budget before you look. Include taxes, maintenance and utilities, which are often billed on top of rent.",
+        "Walk the area at your busiest planned hour. Count people passing, look at parking and transit, and note who else sells food nearby.",
+        "Favor spaces that were a restaurant before. Ask whether the kitchen hood, grease trap, floor drains and restrooms are still in place and working.",
+        "Narrow to three addresses and take them to the zoning check in the next step. Do not put money down yet."
+      ],
+      "bring": [
+        "Your rent ceiling",
+        "A list of the equipment your menu needs",
+        "The full street address of each space"
+      ],
+      "tip": "Ask the landlord what the last tenant was and when they closed. A long-empty space can lose its permits and need new ones.",
+      "help": [
+        "score",
+        "wbdc",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "SBA: pick your business location",
+          "url": "https://www.sba.gov/business-guide/launch-your-business/pick-your-business-location"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "restaurant space commercial real estate broker",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "place": [
+              "chicago"
+            ]
+          },
+          "office": {
+            "name": "Chicago Small Business Center (BACP)",
+            "address": "City Hall, 121 N. LaSalle St., Room 800, Chicago",
+            "phone": "312-744-6249",
+            "email": "",
+            "url": "https://www.chicago.gov/city/en/depts/bacp/sbc.html"
+          },
+          "tip": "Look up each address on the city zoning map before you visit. Food businesses generally need a business or commercial district. If you plan to serve alcohol, also check the city's liquor restrictions, because some blocks do not allow new liquor licenses.",
+          "sources": [
+            {
+              "label": "Chicago zoning map",
+              "url": "https://gisapps.chicago.gov/ZoningMapWeb/"
+            },
+            {
+              "label": "City of Chicago: liquor license restrictions and dry areas",
+              "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/liquor_license_restrictionsandspecialregulations.html"
+            },
+            {
+              "label": "SBA: pick your business location",
+              "url": "https://www.sba.gov/business-guide/launch-your-business/pick-your-business-location"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "zoning-chicago",
       "phase": "Find your kitchen",
       "title": "Check zoning before you sign a lease",
@@ -609,6 +1109,84 @@
       "variants": []
     },
     {
+      "id": "lease",
+      "phase": "Find your kitchen",
+      "title": "Negotiate and sign the lease",
+      "why": "A lease is usually the biggest promise you will make. The terms you get before signing are the only ones you will have.",
+      "office": {
+        "name": "A small business attorney or free legal clinic",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.sba.gov/business-guide/launch-your-business/pick-your-business-location"
+      },
+      "fee": {
+        "label": "Attorney fees vary; some clinics are free",
+        "min": null,
+        "max": null
+      },
+      "form": null,
+      "do": [
+        "Wait until the zoning check in the step before this one comes back clear for your exact address.",
+        "Ask for the lease to depend on you getting your zoning approval and food license. If either is refused, you can walk away.",
+        "Ask for free rent during construction and for the landlord to pay for part of the build-out.",
+        "Get in writing who repairs the hood, grease trap, heating and cooling, and roof.",
+        "Have an attorney or a legal clinic read the lease before you sign. Then sign and keep a full copy."
+      ],
+      "bring": [
+        "The draft lease",
+        "Your zoning answer in writing",
+        "Your budget, so you know your rent ceiling"
+      ],
+      "tip": "Landlords often ask for a personal guarantee. Ask to limit it to a set number of months. Free legal help for small businesses is available through law school clinics; your advisor can refer you.",
+      "help": [
+        "score",
+        "wbdc",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "SBA: pick your business location",
+          "url": "https://www.sba.gov/business-guide/launch-your-business/pick-your-business-location"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "small business attorney commercial lease review",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "place": [
+              "chicago"
+            ]
+          },
+          "tip": "The city says not to sign a lease or make any financial commitment until you have had a zoning consultation. Landlords often ask for a personal guarantee; ask to limit it to a set number of months.",
+          "sources": [
+            {
+              "label": "City of Chicago: zoning for businesses",
+              "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/zoning.html"
+            },
+            {
+              "label": "SBA: pick your business location",
+              "url": "https://www.sba.gov/business-guide/launch-your-business/pick-your-business-location"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "kitchen",
       "phase": "Find your kitchen",
       "title": "Line up a licensed kitchen",
@@ -679,6 +1257,151 @@
             "url": ""
           },
           "help": []
+        }
+      ]
+    },
+    {
+      "id": "buildout-chicago",
+      "phase": "Get licensed",
+      "title": "Get building permits and build out the space",
+      "why": "The health inspector checks the finished space against the code. Work done without a permit can fail inspection and has to be redone.",
+      "office": {
+        "name": "Chicago Department of Buildings",
+        "address": "City Hall, 121 N. LaSalle St., Chicago",
+        "phone": "",
+        "email": "",
+        "url": "https://www.chicago.gov/city/en/depts/bldgs.html"
+      },
+      "fee": {
+        "label": "Varies by project",
+        "min": null,
+        "max": null
+      },
+      "form": null,
+      "do": [
+        "Ask the Small Business Center whether your work needs a building permit. Moving walls, plumbing, gas, electrical or a kitchen hood does.",
+        "Hire a licensed architect and licensed contractors. They file the permit and pull the trade permits.",
+        "Have a floor plan drawn to scale that shows sinks, equipment, storage and restrooms. The health department reviews it.",
+        "Confirm what the space needs for a kitchen hood and a grease trap before you buy equipment. Frying, grilling and griddle cooking need a hood with fire suppression.",
+        "Finish construction and pass the building inspections before you pay for your food license. The license clock starts when you pay."
+      ],
+      "bring": [
+        "Your signed lease",
+        "A floor plan drawn to scale",
+        "Equipment list with model numbers",
+        "Contractor licenses and insurance"
+      ],
+      "tip": "A space that was a licensed restaurant recently may need far less work. Ask the city whether the earlier license speeds up yours.",
+      "help": [
+        "a4cb",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "Chicago Department of Buildings",
+          "url": "https://www.chicago.gov/city/en/depts/bldgs.html"
+        },
+        {
+          "label": "Chicago retail food license readiness checklist",
+          "url": "https://www.chicago.gov/content/dam/city/depts/cdph/FoodProtection/2026/retail-food-license-readiness-checklist.ax.jm.em.pdf"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery"
+      ],
+      "places": [
+        "chicago"
+      ],
+      "find": "restaurant contractor kitchen hood installation architect",
+      "checkable": false,
+      "variants": []
+    },
+    {
+      "id": "buildout-local",
+      "phase": "Get licensed",
+      "title": "Get building permits and build out the space",
+      "why": "The health inspector checks the finished space against the code. Work done without a permit can fail inspection and has to be redone.",
+      "office": {
+        "name": "Your town's building department",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits"
+      },
+      "fee": {
+        "label": "Set by your town",
+        "min": null,
+        "max": null
+      },
+      "form": null,
+      "do": [
+        "Call your town's building department and describe the work. Ask which permits it needs and whether a change of use applies.",
+        "Hire a licensed architect and licensed contractors. They file the permits.",
+        "Have a floor plan drawn to scale that shows sinks, equipment, storage and restrooms. Your health department will ask for it.",
+        "Ask the fire department what the kitchen hood and fire suppression must meet before you buy equipment.",
+        "Finish construction and pass the building and fire inspections before you ask for your health inspection."
+      ],
+      "bring": [
+        "Your signed lease",
+        "A floor plan drawn to scale",
+        "Equipment list with model numbers",
+        "Contractor licenses and insurance"
+      ],
+      "tip": "Ask every office for its checklist in writing. Each suburb sets its own rules and fees.",
+      "help": [
+        "harper",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "SBA: apply for licenses and permits",
+          "url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery"
+      ],
+      "places": [
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "restaurant contractor kitchen hood installation architect",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "place": [
+              "unincorporated"
+            ]
+          },
+          "office": {
+            "name": "Cook County Department of Building and Zoning",
+            "address": "69 W. Washington St., Suite 2830, Chicago",
+            "phone": "312-603-0500",
+            "email": "",
+            "url": "https://www.cookcountyil.gov/agency/building-and-zoning-0"
+          },
+          "fee": {
+            "label": "Set by the county",
+            "min": null,
+            "max": null
+          },
+          "sources": [
+            {
+              "label": "Cook County Building and Zoning",
+              "url": "https://www.cookcountyil.gov/agency/building-and-zoning-0"
+            },
+            {
+              "label": "Cook County Public Health: food permits",
+              "url": "https://cookcountypublichealth.org/contact-us/permits-and-licenses/retail-food-establishment-application/"
+            }
+          ]
         }
       ]
     },
@@ -1787,6 +2510,84 @@
       "variants": []
     },
     {
+      "id": "occupancy-county",
+      "phase": "Get licensed",
+      "title": "Get your county occupancy certificate",
+      "why": "In unincorporated Cook County, you can't move into a building or change how it's used until the county issues this certificate.",
+      "office": {
+        "name": "Cook County Department of Building and Zoning",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+      },
+      "fee": {
+        "label": "$250",
+        "min": 250,
+        "max": 250
+      },
+      "form": {
+        "label": "Business occupancy application",
+        "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+      },
+      "bring": [
+        "Completed application",
+        "$250, payable to Cook County Collector"
+      ],
+      "tip": "",
+      "help": [],
+      "sources": [
+        {
+          "label": "Cook County Building and Zoning",
+          "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery",
+        "caterer",
+        "packaged",
+        "cottage"
+      ],
+      "places": [
+        "unincorporated"
+      ],
+      "find": null,
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "kitchen": [
+              "shared"
+            ]
+          },
+          "skip": true
+        },
+        {
+          "when": {
+            "business": [
+              "cottage"
+            ]
+          },
+          "title": "Tell the county about your home business",
+          "why": "The county asks homeowners for a signed statement, called an affidavit, before they run a business from home.",
+          "fee": {
+            "label": "No fee listed",
+            "min": null,
+            "max": null
+          },
+          "form": {
+            "label": "Home business affidavit",
+            "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+          },
+          "bring": [
+            "Completed affidavit"
+          ],
+          "checkable": false
+        }
+      ]
+    },
+    {
       "id": "food-county",
       "phase": "Get licensed",
       "title": "Apply for a county retail food license",
@@ -1962,6 +2763,89 @@
       "variants": []
     },
     {
+      "id": "extras",
+      "phase": "Get licensed",
+      "title": "Check for extra licenses: alcohol, outdoor seating, signs",
+      "why": "The food license does not cover everything a restaurant does. Each extra has its own application, and alcohol can take months.",
+      "office": {
+        "name": "Your town's licensing office",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://ilcc.illinois.gov"
+      },
+      "fee": {
+        "label": "Depends on what you add",
+        "min": null,
+        "max": null
+      },
+      "form": null,
+      "do": [
+        "Decide which extras you want on opening day: beer, wine or liquor; tables on the sidewalk; a sign; live or recorded music.",
+        "Ask your licensing office for the application and timeline for each one.",
+        "For alcohol, get your local liquor license first, then apply for the state license. You need both before you pour.",
+        "Drop anything that would delay opening. You can add it later."
+      ],
+      "bring": [
+        "Your food license application or number",
+        "Your lease",
+        "A site plan showing seating and the sign"
+      ],
+      "tip": "If alcohol is a big part of your sales plan, check that your address can get a liquor license before you sign the lease.",
+      "help": [
+        "score",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "Illinois Liquor Control Commission",
+          "url": "https://ilcc.illinois.gov"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "liquor license attorney",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "place": [
+              "chicago"
+            ]
+          },
+          "office": {
+            "name": "Chicago Small Business Center (BACP)",
+            "address": "City Hall, 121 N. LaSalle St., Room 800, Chicago",
+            "phone": "312-744-6249",
+            "email": "",
+            "url": "https://www.chicago.gov/city/en/depts/bacp/sbc.html"
+          },
+          "tip": "Some Chicago blocks are under a liquor moratorium or voted dry. Look up your address before you sign the lease.",
+          "sources": [
+            {
+              "label": "City of Chicago: liquor license restrictions and dry areas",
+              "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/liquor_license_restrictionsandspecialregulations.html"
+            },
+            {
+              "label": "Illinois Liquor Control Commission",
+              "url": "https://ilcc.illinois.gov"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "labels-home",
       "phase": "Get ready to open",
       "title": "Make your labels and home-kitchen sign",
@@ -2080,12 +2964,16 @@
         "url": "mailto:food@cityofchicago.org"
       },
       "bring": [],
-      "tip": "Request it after you pay for the license.",
+      "tip": "Request it after you pay for the license. Once you are open, each priority violation costs $525 and each priority foundation violation costs $275.",
       "help": [],
       "sources": [
         {
           "label": "City of Chicago",
           "url": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html"
+        },
+        {
+          "label": "City notice of 2026 fines",
+          "url": "https://www.chicago.gov/content/dam/city/depts/cdph/FoodProtection/2026/Notice-of-Increased-Food-Safety-Violation-Fines-01.05.2026.ax.jm.pdf"
         }
       ],
       "businesses": [
@@ -2179,6 +3067,178 @@
         "chicago"
       ],
       "find": "food handler training class",
+      "checkable": false,
+      "variants": []
+    },
+    {
+      "id": "insurance",
+      "phase": "Get ready to open",
+      "title": "Get business insurance",
+      "why": "One injury or one sick customer can close an uninsured business. Landlords, shared kitchens, markets and event hosts also ask for proof before they let you in.",
+      "office": {
+        "name": "A licensed insurance agent",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.sba.gov/business-guide/launch-your-business/get-business-insurance"
+      },
+      "fee": {
+        "label": "Varies; get 2 or 3 quotes",
+        "min": null,
+        "max": null
+      },
+      "form": null,
+      "do": [
+        "Ask your landlord, shared kitchen or market what coverage and limits they require and whether they must be named on the policy.",
+        "Get quotes from two or three agents who insure food businesses. Ask for general liability and, if you own equipment or stock, property coverage.",
+        "If you have even one employee, add workers' compensation. Illinois requires it.",
+        "If you drive for the business, add commercial auto. A personal policy does not cover a food truck.",
+        "Ask the agent for a certificate of insurance and send it to whoever required it."
+      ],
+      "bring": [
+        "Your lease or kitchen agreement",
+        "Your expected yearly sales",
+        "Number of employees and total pay",
+        "Vehicle details, for a truck"
+      ],
+      "tip": "Chicago food trucks that cook with propane or natural gas must carry general liability naming the City of Chicago. Confirm the current amount with the Small Business Center.",
+      "help": [
+        "score",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "U.S. Small Business Administration",
+          "url": "https://www.sba.gov/business-guide/launch-your-business/get-business-insurance"
+        },
+        {
+          "label": "Illinois Workers' Compensation Commission",
+          "url": "https://iwcc.illinois.gov/about/insurance.html"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "cottage",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "food business insurance agent",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "business": [
+              "truck"
+            ],
+            "place": [
+              "chicago"
+            ],
+            "gas": [
+              "yes",
+              "unsure"
+            ]
+          },
+          "why": "Chicago requires trucks that use propane or natural gas to carry general liability and commercial auto insurance of at least $350,000 per occurrence each. If you hire anyone, Illinois also requires workers' compensation insurance.",
+          "tip": "The general liability policy must name the City of Chicago as an additional insured. Keep proof of insurance in the truck.",
+          "sources": [
+            {
+              "label": "Municipal Code of Chicago",
+              "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2610833"
+            },
+            {
+              "label": "Illinois Workers' Compensation Commission",
+              "url": "https://iwcc.illinois.gov/about/insurance.html"
+            },
+            {
+              "label": "U.S. Small Business Administration",
+              "url": "https://www.sba.gov/business-guide/launch-your-business/get-business-insurance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hire",
+      "phase": "Get ready to open",
+      "title": "Get set up to hire your first employee",
+      "why": "The day you pay someone, you become an employer with state and federal duties. Setting up first avoids fines later.",
+      "office": {
+        "name": "Illinois Department of Employment Security",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://ides.illinois.gov"
+      },
+      "fee": {
+        "label": "Free",
+        "min": 0,
+        "max": 0
+      },
+      "form": null,
+      "do": [
+        "Skip this step if you will work alone for now. Come back before you hire.",
+        "Register for an unemployment insurance account with the Illinois Department of Employment Security.",
+        "Add payroll withholding to your MyTax Illinois account.",
+        "For each hire, fill in federal Form I-9 and have them complete Form W-4 before the first shift.",
+        "Buy workers' compensation insurance and choose a payroll service or bookkeeper to file each pay period."
+      ],
+      "bring": [
+        "Your EIN",
+        "Your MyTax Illinois login",
+        "Each new hire's ID documents for Form I-9"
+      ],
+      "tip": "Food handler training is due within 30 days of hire for most food workers, so book it when you make the offer.",
+      "help": [
+        "score",
+        "wbdc",
+        "source"
+      ],
+      "sources": [
+        {
+          "label": "Illinois Department of Employment Security",
+          "url": "https://ides.illinois.gov"
+        },
+        {
+          "label": "MyTax Illinois",
+          "url": "https://mytax.illinois.gov"
+        },
+        {
+          "label": "USCIS: Form I-9",
+          "url": "https://www.uscis.gov/i-9"
+        },
+        {
+          "label": "IRS: hiring employees",
+          "url": "https://www.irs.gov/businesses/small-businesses-self-employed/hiring-employees"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "unincorporated",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney"
+      ],
+      "find": "small business payroll service",
       "checkable": false,
       "variants": []
     },

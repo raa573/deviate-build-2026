@@ -3,90 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
 <title>Deviate: open a food business in Cook County</title>
-<style>
-:root { --bg:#fff; --ink:#1c2321; --soft:#5a6662; --line:#d5dcd9; --tint:#eef4f1; --accent:#0b6b4f; --on:#fff; --warn:#8a4b00; color-scheme:light dark; }
-@media (prefers-color-scheme:dark) { :root { --bg:#141a18; --ink:#e8eeeb; --soft:#a3b0ab; --line:#34403b; --tint:#1d2623; --accent:#6fd0ad; --on:#0c1512; --warn:#f0b768; } }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
-main, header { max-width:760px; margin:0 auto; padding:0 20px; }
-header { padding-top:28px; font-weight:700; font-size:20px; }
-h1 { font-size:clamp(30px,6vw,44px); line-height:1.12; letter-spacing:-.02em; margin:36px 0 12px; text-wrap:balance; }
-h2 { font-size:22px; margin:40px 0 4px; }
-p { margin:0 0 12px; max-width:62ch; }
-a { color:var(--accent); overflow-wrap:anywhere; }
-.soft { color:var(--soft); }
-small, .small { font-size:15px; }
-button, select, input { font:inherit; color:inherit; }
-:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-.btn { background:var(--accent); color:var(--on); border:0; border-radius:8px; padding:11px 20px; font-weight:600; cursor:pointer; }
-.btn.alt { background:none; color:var(--accent); border:1px solid var(--accent); padding:7px 14px; font-size:15px; }
-.btn:disabled { opacity:.6; cursor:wait; }
-fieldset { border:0; padding:0; margin:28px 0; }
-legend, .label { font-weight:600; margin-bottom:10px; display:block; padding:0; }
-.choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:10px; }
-.choice { border:1px solid var(--line); border-radius:8px; padding:12px 14px; display:flex; gap:12px; cursor:pointer; align-items:baseline; }
-.choice:has(:checked) { border-color:var(--accent); background:var(--tint); }
-.choice span span { display:block; font-size:15px; color:var(--soft); }
-input[type=radio], input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; flex:none; }
-select, input[type=text] { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px; min-width:0; }
-.summary { background:var(--tint); border-radius:8px; padding:18px 20px; margin:20px 0; }
-.summary strong { font-size:24px; font-variant-numeric:tabular-nums; }
-.step { border-bottom:1px solid var(--line); display:grid; grid-template-columns:auto 1fr; gap:0 12px; align-items:start; }
-.step > input { margin-top:19px; }
-summary { list-style:none; cursor:pointer; padding:15px 0; display:flex; flex-wrap:wrap; gap:2px 16px; justify-content:space-between; }
-summary::-webkit-details-marker { display:none; }
-summary b { font-weight:600; }
-summary .price { color:var(--soft); font-size:15px; }
-.done summary b { text-decoration:line-through; color:var(--soft); }
-.body { padding:0 0 22px; }
-dl { display:grid; grid-template-columns:110px 1fr; gap:8px 14px; margin:0 0 14px; }
-dt { color:var(--soft); } dd { margin:0; min-width:0; }
-ul { margin:0; padding-left:20px; }
-.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-.row input { flex:1 1 180px; }
-.out { margin-top:12px; } .out:empty { display:none; }
-.warn { color:var(--warn); font-weight:600; } .ok { color:var(--accent); font-weight:600; }
-.ask { margin:48px 0; } .answer { white-space:pre-line; }
-footer { margin-top:48px; border-top:1px solid var(--line); padding:20px 0 48px; }
-h1:focus { outline:none; }
-[hidden] { display:none !important; }
-@media (max-width:480px) { dl { grid-template-columns:1fr; gap:0; } dd { margin-bottom:10px; } }
-@media print { .btn, .ask, .row, header { display:none !important; } }
-.trail { display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 0; padding:0; list-style:none; }
-.trail button { background:var(--tint); border:0; border-radius:8px; padding:6px 12px; font-size:15px; cursor:pointer; text-align:left; }
-.trail button:hover { text-decoration:underline; }
-textarea { font:inherit; color:inherit; width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; min-height:120px; resize:vertical; }
-.pick { width:100%; background:none; border:1px solid var(--line); border-radius:8px; padding:14px 16px; text-align:left; cursor:pointer; }
-.pick:hover { border-color:var(--accent); background:var(--tint); }
-.pick.hit { border:2px solid var(--accent); }
-.pick span { display:block; font-size:15px; color:var(--soft); }
-.pick .tag { color:var(--accent); font-weight:600; }
-.field { margin:0 0 18px; max-width:420px; }
-.field label { font-weight:600; display:block; } .field small { color:var(--soft); display:block; margin-bottom:6px; }
-input[type=number] { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px; }
-.row.gap { margin-top:24px; }
-.big { font-size:clamp(34px,7vw,52px); font-weight:700; line-height:1.1; letter-spacing:-.02em; margin:0 0 6px; }
-progress { width:100%; height:8px; accent-color:var(--accent); display:block; margin:14px 0 0; }
-.jump { background:none; border:0; border-bottom:1px solid var(--line); width:100%; text-align:left; padding:12px 0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; cursor:pointer; }
-.jump span { color:var(--soft); font-size:15px; } .jump.now b { color:var(--accent); } .jump.done b { color:var(--soft); text-decoration:line-through; }
-@media print { .trail, .walk { display:none !important; } }
-.top { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:center; }
-#account { font-size:15px; font-weight:400; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
-.plain { background:none; border:0; padding:4px 0; color:var(--accent); text-decoration:underline; cursor:pointer; font-size:inherit; }
-.field input:not([type=number]) { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px; }
-.md { overflow-wrap:anywhere; } .md ul, .md ol { margin:0 0 12px; } .md li { margin-bottom:6px; } .md p { max-width:none; }
-.tag { font-size:13px; font-weight:600; border:1px solid var(--line); border-radius:4px; padding:1px 6px; }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -11 112 112'%3E%3Cpath fill='%23c2410d' d='M0 0h55a45 45 0 0 1 0 90H0z'/%3E%3Cpath fill='%23faf6f1' d='M23 20h30a25 25 0 0 1 0 50H23z'/%3E%3Cpath stroke='%23faf6f1' stroke-width='8' d='M57 43 93 7'/%3E%3Cpath fill='%23c2410d' transform='translate(47 46) scale(15)' d='M0-1 .21-.364.866-.5.42 0 .866.5.21.364 0 1-.21.364-.866.5-.42 0-.866-.5-.21-.364z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/static/site.css">
 </head>
-<body>
-<header class="top"><span>Deviate</span><span id="account"></span></header>
-<main>
-  <ul class="trail" id="trail" aria-label="Your answers so far"></ul>
-  <section id="view"><p class="soft">Loading Deviate…</p></section>
-  <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay. <a href="/about">About us</a></footer>
-</main>
+<body data-screen="start">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 100 90"><path style="fill:var(--mark)" d="M0 0h55a45 45 0 0 1 0 90H0z"/><path style="fill:var(--cut)" d="M23 20h30a25 25 0 0 1 0 50H23z"/><path style="stroke:var(--cut)" fill="none" stroke-width="8" d="M57 43 93 7"/><path style="fill:var(--mark)" transform="translate(47 46) scale(15)" d="M0-1 .21-.364.866-.5.42 0 .866.5.21.364 0 1-.21.364-.866.5-.42 0-.866-.5-.21-.364z"/></symbol></svg>
+<aside class="rail">
+  <a class="brand" href="/"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg>Deviate</a>
+  <div class="pitch home">
+    <p class="shout">Do something different.</p>
+    <p>From a food business idea to opening day in Cook County, one step at a time.</p>
+  </div>
+  <div class="answers">
+    <p class="railhead">Your answers so far</p>
+    <ul class="trail" id="trail" aria-label="Your answers so far"></ul>
+  </div>
+  <div class="marker" id="marker" aria-hidden="true"></div>
+  <svg class="deco" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0-1 .21-.364.866-.5.42 0 .866.5.21.364 0 1-.21.364-.866.5-.42 0-.866-.5-.21-.364z"/></svg>
+</aside>
+<div class="page">
+  <header class="top"><span id="account"></span></header>
+  <main>
+    <section id="view"><p class="soft">Loading Deviate…</p></section>
+    <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay. <a href="/about">About us</a></footer>
+  </main>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 // Build DOM nodes with text only, so nothing from the web or the model is treated as HTML.
@@ -135,7 +80,9 @@ function answer(id, value) {
   if (id === "market") delete state.brief; // Skipping drops earlier research.
   A()[id] = value; keep(); next();
 }
-function screen(...nodes) {
+function screen(name, ...nodes) {
+  document.body.dataset.screen = name; // The stylesheet lays out each kind of screen differently.
+  $("marker").replaceChildren();
   $("view").replaceChildren(...nodes.filter(Boolean));
   trail(); scrollTo(0, 0);
   const h = $("view").querySelector("h1"); h.tabIndex = -1; h.focus({ preventScroll: true });
@@ -155,7 +102,7 @@ function shown(q) {
 }
 function trail() {
   $("trail").replaceChildren(...live().filter(q => A()[q.id] !== undefined).map(q => {
-    const b = el("button", { type: "button", onclick: () => ask(q) }, `${q.short}: ${shown(q)}`);
+    const b = el("button", { type: "button", onclick: () => ask(q) }, q.short + ": ", el("b", {}, shown(q)));
     b.setAttribute("aria-label", `Change ${q.short}: ${shown(q)}`);
     return el("li", {}, b);
   }));
@@ -168,7 +115,7 @@ function back(q) {
 function ask(q) {
   const top = [el("h1", {}, q.title), el("p", { className: "soft" }, q.help, q.link ? " " : "", q.link && link(q.link.label, q.link.url))];
   const make = { idea: askIdea, money: askMoney, numbers: askNumbers, choice: askChoice, market: askMarket }[q.type];
-  screen(...top, ...make(q));
+  screen(q.type === "idea" ? "start" : "question", ...top, ...make(q));
 }
 
 function askIdea(q) {
@@ -176,7 +123,7 @@ function askIdea(q) {
   box.setAttribute("aria-label", q.title);
   const go = el("button", { className: "btn" }, "Start"), out = el("div", { className: "out" });
   out.setAttribute("aria-live", "polite");
-  const form = el("form", {}, box, el("div", { className: "row gap" }, go), out);
+  const form = el("form", {}, box, el("div", { className: "row gap" }, go, el("span", { className: "small soft" }, "Free for founders. No account needed.")), out);
   form.onsubmit = async e => {
     e.preventDefault(); go.disabled = true; go.textContent = "Reading your idea…";
     const text = box.value.trim();
@@ -260,9 +207,9 @@ function askMarket(q) {
 }
 function showMarket() {
   const open = new Set([0]);
-  screen(el("h1", {}, `Your market in ${A().market.area}`),
+  screen("report", el("h1", {}, `Your market in ${A().market.area}`),
     el("div", { className: "summary" }, el("h2", { style: "margin-top:0" }, "Three things to do this week"), markdown(state.brief.actions)),
-    ...state.brief.sections.map((s, i) => el("details", { className: "step", style: "display:block", open: open.has(i) }, el("summary", {}, el("b", {}, s.title)), markdown(s.text))),
+    ...state.brief.sections.map((s, i) => el("details", { className: "step", open: open.has(i) }, el("summary", {}, el("b", {}, s.title)), markdown(s.text))),
     el("p", { className: "small soft", style: "margin-top:16px" }, "Written by AI from live web searches. Check the linked sources before you act on it."),
     el("div", { className: "row gap" }, btn("Continue", next), btn("Change the area", () => ask(opts.questions.find(x => x.id === "market")), true)));
 }
@@ -294,7 +241,7 @@ function signIn(creating) {
     if (r.confirm) return el("p", { className: "ok" }, "Check your email to confirm your account, then sign in.");
     await loadMe(); next(); return [];
   }); };
-  screen(el("h1", {}, creating ? "Create your account" : "Sign in"), el("p", { className: "soft" }, "An account is optional. It saves your business details, so you can pick them up on another device."), f);
+  screen("account", el("h1", {}, creating ? "Create your account" : "Sign in"), el("p", { className: "soft" }, "An account is optional. It saves your business details, so you can pick them up on another device."), f);
 }
 function saveBox() {
   if (!opts.accounts) return null;
@@ -327,7 +274,7 @@ function askNumbers(q) {
 }
 function result(q) {
   const n = A().numbers;
-  screen(el("h1", {}, "Can you see yourself selling this much?"),
+  screen("result", el("h1", {}, "Can you see yourself selling this much?"),
     el("div", { className: "summary" },
       el("p", { className: "big" }, `${perDay(n).toLocaleString("en-US")} sales a day`),
       el("p", {}, `That's about ${money(Math.round(perMonth(n) * n.sale))} in sales a month. It covers your ${money(n.costs)} in costs, your ingredients, and ${money(A().income)} a year for you before taxes.`)),
@@ -337,7 +284,7 @@ function result(q) {
 }
 function notAtHome() {
   const go = id => () => { delete A().homefood; answer("business", id); };
-  screen(el("h1", {}, "This food can't be made in a home kitchen"),
+  screen("question", el("h1", {}, "This food can't be made in a home kitchen"),
     el("p", {}, "Illinois law keeps it out of home-based food businesses. You can still sell it. You need a licensed kitchen, and you don't have to open a full restaurant to get one."),
     el("div", { className: "choices" }, ...[["caterer", "Cater from a shared kitchen", "Rent kitchen time and cook for events"], ["truck", "Start a food truck", "Cook on board or sell pre-wrapped food"], ["restaurant", "Open a restaurant", "Your own space, and the biggest commitment"]]
       .map(([id, l, h]) => el("button", { type: "button", className: "pick", onclick: go(id) }, l, el("span", {}, h)))),
@@ -352,6 +299,7 @@ function stepBody(s) {
   out.setAttribute("aria-live", "polite"); found.setAttribute("aria-live", "polite");
   const dl = el("dl", {}, ...row("Office", link(o.name, o.url), ...[o.address, o.phone, o.email].filter(Boolean).flatMap(x => [el("br"), x])), ...row("Fee", s.fee.label));
   if (s.form) dl.append(...row("Form", link(s.form.label, s.form.url)));
+  if (s.do && s.do.length) dl.append(...row("Do this", el("ol", {}, ...s.do.map(b => el("li", {}, b)))));
   if (s.bring.length) dl.append(...row("Have ready", el("ul", {}, ...s.bring.map(b => el("li", {}, b)))));
   if (s.help.length) dl.append(...row("Local help", el("ul", {}, ...s.help.map(provider))));
   if (s.sources.length) dl.append(...row("Source", ...s.sources.flatMap((x, i) => [i ? ", " : "", link(x.label, x.url)])));
@@ -385,7 +333,7 @@ async function showPlan() {
   try {
     const choices = Object.entries(A()).filter(([, v]) => typeof v === "string" && v.length < 40);
     plan = await api("/api/plan?" + new URLSearchParams(choices));
-  } catch (e) { return screen(el("h1", {}, "We couldn't load your plan"), el("p", { className: "warn" }, e.message), btn("Try again", showPlan)); }
+  } catch (e) { return screen("question", el("h1", {}, "We couldn't load your plan"), el("p", { className: "warn" }, e.message), btn("Try again", showPlan)); }
   overview();
 }
 const isDone = s => state.done.includes(s.id);
@@ -395,7 +343,7 @@ function overview() {
   const bar = el("progress", { max: plan.steps.length, value: count }); bar.setAttribute("aria-label", "Steps done");
   const fits = state.hints.summary && state.hints.business === A().business;
   const title = fits ? `steps to open ${/^(a|an|my|the) /.test(state.hints.summary) ? "" : "your "}${state.hints.summary}` : "steps to opening day";
-  screen(el("h1", {}, `${plan.steps.length} ${title}`),
+  screen("plan", el("h1", {}, `${plan.steps.length} ${title}`),
     el("div", { className: "summary" },
       el("div", {}, "Government fees we could confirm: ", el("strong", {}, range)),
       el("div", { className: "small soft" }, (t.unconfirmed.length ? `Not included, because the cost varies or isn't published: ${t.unconfirmed.map(x => x[0].toLowerCase() + x.slice(1)).join("; ")}. ` : "") + `Rent, equipment and insurance are extra. Last checked ${plan.checked}.`),
@@ -407,7 +355,7 @@ function overview() {
       btn("Print", () => { $("view").querySelectorAll("details").forEach(d => d.open = true); print(); }, true),
       btn("Start over", () => { if (confirm("Clear your answers and progress?")) { state = { answers: {}, hints: {}, done: [] }; keep(); next(); } }, true)),
     saveBox(),
-    el("div", {}, ...list(s => el("details", { className: "step", style: "display:block" }, el("summary", {}, el("b", {}, (isDone(s) ? "✓ " : "") + s.title), el("span", { className: "price" }, s.fee.label)), stepBody(s)))));
+    el("div", { className: "steps" }, ...list(s => el("details", { className: isDone(s) ? "step done" : "step" }, el("summary", {}, el("b", {}, (isDone(s) ? "✓ " : "") + s.title), el("span", { className: "price" }, s.fee.label)), stepBody(s)))));
 }
 function list(view) {
   const nodes = []; let phase;
@@ -421,12 +369,13 @@ function walk(i) {
     last ? overview() : walk(i + 1);
   };
   const bar = el("progress", { max: plan.steps.length, value: i + 1 }); bar.setAttribute("aria-label", "Place in your plan");
-  screen(bar, el("p", { className: "soft", style: "margin-top:10px" }, `Step ${i + 1} of ${plan.steps.length}: ${s.phase}`),
+  screen("step", bar, el("p", { className: "soft", style: "margin-top:10px" }, `Step ${i + 1} of ${plan.steps.length}: ${s.phase}`),
     el("h1", { style: "margin-top:8px" }, s.title), stepBody(s),
     el("div", { className: "row" }, btn(last ? "Done" : "Done, next step", move(true)), !last && btn("Skip for now", move(false), true),
       i > 0 && btn("Previous", () => walk(i - 1), true), btn("See all steps", overview, true)),
     questionBox());
   $("trail").replaceChildren(); // Keep the focus on one step. "See all steps" brings the answers back.
+  $("marker").replaceChildren(el("b", {}, String(i + 1)), el("span", {}, `of ${plan.steps.length} steps: ${s.phase}`));
 }
 function questionBox() {
   const input = el("input", { type: "text", maxLength: 500, minLength: 3, required: true, placeholder: "Type your question" });

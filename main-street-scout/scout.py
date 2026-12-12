@@ -159,6 +159,7 @@ def sections_for(name: str, kind: str, where: str, area: str, stage: str) -> lis
     """The research sections: title, searches, and writing instruction."""
     t = FOOD_TYPES[kind]
     place = place_for(where, area)
+    year = date.today().year
     in_city = where == CHICAGO
     who = f"{name}, a {t['noun']} in {place} ({stage.lower()})"
     opening = stage == "Planning to open"
@@ -241,8 +242,8 @@ def sections_for(name: str, kind: str, where: str, area: str, stage: str) -> lis
             "key": "money",
             "title": "Money on the table",
             "queries": [
-                {"query": "Chicago Cook County small business grant loan program 2026", "include_domains": GOV_DOMAINS},
-                {"query": f"Chicago food business {t['noun']} grant loan microloan 2026"},
+                {"query": f"Chicago Cook County small business grant loan program {year}", "include_domains": GOV_DOMAINS},
+                {"query": f"Chicago food business {t['noun']} grant loan microloan {year}"},
             ],
             "instruction": (
                 f"Business: {who}. Write the 'Money on the table' section: City of Chicago, Cook "

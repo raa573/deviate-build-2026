@@ -47,3 +47,12 @@ def test_questions_and_variants_use_real_answers():
         for key, allowed in rule.items():
             assert set(allowed) <= options[key], rule
     assert options["business"] == set(BUSINESSES) and options["place"] == set(PLACES)
+
+
+def test_launch_path_research_is_in_the_plan():
+    cafe = fees(business="restaurant", place="unincorporated")
+    assert cafe["occupancy-county"] == 250 and {"legal", "bank", "insurance", "allergen"} <= set(cafe)
+    assert "occupancy-county" not in fees(business="caterer", place="unincorporated", kitchen="shared")
+    assert fees(business="cottage", place="unincorporated")["occupancy-county"] is None
+    truck = build_plan({"business": "truck", "place": "chicago", "gas": "yes"})["steps"]
+    assert "$350,000" in next(s["why"] for s in truck if s["id"] == "insurance")
