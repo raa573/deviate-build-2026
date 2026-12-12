@@ -174,3 +174,26 @@ def test_signup_explains_the_email_limit(web, monkeypatch):
     body = {"email": "a@example.com", "password": "secret1", "business_name": "Tacos"}
     r = web.post("/api/signup", json=body)
     assert r.status_code == 400 and "confirmation emails" in r.text and "internal" not in r.text
+
+
+def test_ask_deviate_is_on_every_page_and_answers_before_a_plan_exists(web, monkeypatch):
+    for page in ("/", "/about"):
+        html = web.get(page).text
+        assert "/static/ask.js" in html and 'href="/about"' in html.split("<main>")[0]
+    assert "Ask Deviate" in web.get("/static/ask.js").text
+
+    class Block:
+        type, text = "text", "Call the Small Business Center.\nSources:\nhttps://www.chicago.gov/sbc"
+
+    class FakeClaude:
+        def __init__(self):
+            self.messages = self
+
+        def create(self, **kwargs):
+            assert "not yet chosen" in kwargs["system"]
+            return type("Reply", (), {"content": [Block()]})()
+
+    monkeypatch.setattr(site, "Anthropic", FakeClaude)
+    monkeypatch.setattr(site, "TavilyClient", lambda: None)
+    r = web.post("/api/ask", json={"question": "Where do I start?", "answers": {}})
+    assert r.status_code == 200 and r.json()["answer"] == "Call the Small Business Center."

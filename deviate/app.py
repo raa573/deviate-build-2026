@@ -322,12 +322,20 @@ SEARCH_TOOL = {
 @app.post("/api/ask")
 def ask(q: Question, request: Request) -> dict:
     """Answer a question from the plan plus live official pages."""
-    steps = build_plan(q.answers)["steps"]
+    # The Ask Deviate button is on every page, so a question can arrive before the person has a plan.
+    known = q.answers.get("business") in BUSINESSES and q.answers.get("place") in PLACES
+    steps = build_plan(q.answers)["steps"] if known else []
     limit(request)
+    who = (
+        f"This person: {BUSINESSES[q.answers['business']]}, in {PLACES[q.answers['place']]}.\n"
+        if known
+        else "This person has not yet chosen a type of food business or a town. When the answer depends on "
+        "either one, say so, and suggest they start their plan on the home page for steps that fit them.\n"
+    )
     facts = [{k: s[k] for k in ("title", "why", "fee", "tip", "sources")} for s in steps]
     system = (
         f"Today is {date.today()}. You help people open food businesses in Cook County, Illinois. "
-        f"This person: {BUSINESSES[q.answers['business']]}, in {PLACES[q.answers['place']]}.\n"
+        f"{who}"
         f"Their idea, in their words: {str(q.answers.get('idea', ''))[:600]!r}\n"
         f"Their verified plan: {json.dumps(facts)}\n"
         "Answer from the plan when it covers the question. Otherwise search official sites. "
