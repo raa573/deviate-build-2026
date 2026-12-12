@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import logging
 import os
+import time
+from collections import defaultdict, deque
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -38,7 +40,62 @@ PROVIDER_STEP = {
     "zoning-suburb": "real estate",
     "kitchen": "kitchen",
     "truck-chicago": "equipment",
+    "retail-chicago": "legal",
+    "truck-kitchen-chicago": "legal",
+    "caterer-chicago": "legal",
+    "packaged-chicago": "legal",
+    "state-permit": "legal",
+    "food-evanston": "legal",
+    "food-skokie": "legal",
+    "food-oakpark": "legal",
+    "food-stickney": "legal",
+    "food-suburb": "legal",
+    "plan-review-county": "legal",
+    "food-county": "legal",
+    "truck-county": "legal",
+    "gbl-county": "legal",
+    "packaged-local": "legal",
+    "truck-fire-chicago": "equipment",
 }
+# In memory, so each Vercel server copy counts separately.
+SIGNIN_LIMIT = 10
+SIGNIN_WINDOW = 3600
+_signin_hits: dict[str, deque] = defaultdict(deque)
+NAMED_PLACES = (
+    ("oak park", "oakpark"),
+    ("oakpark", "oakpark"),
+    ("evanston", "evanston"),
+    ("skokie", "skokie"),
+    ("stickney", "stickney"),
+    ("unincorporated", "unincorporated"),
+)
+SUBURB_PLACES = {"suburb", "evanston", "skokie", "oakpark", "stickney", "unincorporated"}
+
+
+def limit_signin(request: Request) -> None:
+    visitor = request.headers.get("x-forwarded-for") if os.getenv("VERCEL") else None
+    if not visitor:
+        visitor = request.client.host if request.client else "unknown"
+    hits = _signin_hits[visitor]
+    now = time.time()
+    while hits and hits[0] < now - SIGNIN_WINDOW:
+        hits.popleft()
+    if len(hits) >= SIGNIN_LIMIT:
+        raise HTTPException(429, "You have reached the hourly limit for sign-in attempts. Try again later.")
+    hits.append(now)
+
+
+def saved_place(saved: dict) -> str:
+    if saved["area_kind"] == "chicago":
+        return "chicago"
+    stored = saved.get("vibe")
+    if stored in SUBURB_PLACES:
+        return stored
+    neighborhood = (saved.get("neighborhood") or "").casefold()
+    for name, place in NAMED_PLACES:
+        if name in neighborhood:
+            return place
+    return "suburb"
 
 
 def enabled() -> bool:
@@ -94,6 +151,7 @@ def need_accounts() -> None:
 @router.post("/signup")
 def signup(body: Signup, request: Request, response: Response) -> dict:
     need_accounts()
+    limit_signin(request)
     try:
         payload = auth.signup(body.email, body.password, body.business_name)
     except Exception as exc:
@@ -108,6 +166,7 @@ def signup(body: Signup, request: Request, response: Response) -> dict:
 @router.post("/login")
 def login(body: Login, request: Request, response: Response) -> dict:
     need_accounts()
+    limit_signin(request)
     try:
         payload = auth.login(body.email, body.password)
     except Exception as exc:
@@ -149,7 +208,7 @@ def me(request: Request, response: Response) -> dict:
         saved = None
     if saved:
         business = next((k for k, v in FOOD_TYPE.items() if v == saved["food_type"]), None)
-        place = "chicago" if saved["area_kind"] == "chicago" else None
+        place = saved_place(saved)
         saved = {"name": saved["name"], "business": business, "place": place, "area": saved["neighborhood"] or ""}
     return {"email": user["email"], "profile": saved}
 
@@ -166,6 +225,7 @@ def save(body: Profile, request: Request) -> dict:
             food_type=FOOD_TYPE[body.business],
             area_kind="chicago" if body.place == "chicago" else "suburban_cook",
             neighborhood=body.area or None,
+            vibe=body.place or None,
         )
     except Exception as exc:
         log.warning("profile could not be saved: %s", type(exc).__name__)
