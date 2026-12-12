@@ -9,9 +9,12 @@ live work on top of it: re-check a fee, find local providers, and answer questio
 from __future__ import annotations
 
 import json
+import os
 import re
+import sys
 import time
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -27,6 +30,12 @@ from tavily import TavilyClient
 load_dotenv(find_dotenv())
 
 HERE = Path(__file__).parent
+for folder in (HERE.parent, HERE.parent / "main-street-scout"):  # auth.py, profiles.py and Food Scout's engine
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+import scout  # noqa: E402
+from deviate import accounts  # noqa: E402
+
 DATA = json.loads((HERE / "plan.json").read_text())
 STEPS = {s["id"]: s for s in DATA["steps"]}
 BUSINESSES = {b["id"]: b["label"] for b in DATA["businesses"]}
@@ -40,18 +49,21 @@ OFFICIAL = [
 LIMIT, WINDOW = 30, 3600  # live requests per visitor per hour; each one costs API credits
 
 app = FastAPI(title="Deviate")
+app.include_router(accounts.router)
 _hits: dict[str, deque] = defaultdict(deque)
 _fee_cache: dict[str, tuple[float, dict]] = {}
 
 
-def limit(request: Request) -> None:
-    hits = _hits[request.client.host if request.client else "unknown"]
+def limit(request: Request, cost: int = 1) -> None:
+    # Vercel sets this header itself, so visitors can't fake it there. Elsewhere, ignore it.
+    visitor = request.headers.get("x-forwarded-for") if os.getenv("VERCEL") else None
+    hits = _hits[visitor or (request.client.host if request.client else "unknown")]
     now = time.time()
     while hits and hits[0] < now - WINDOW:
         hits.popleft()
-    if len(hits) >= LIMIT:
+    if len(hits) + cost > LIMIT:
         raise HTTPException(429, "You have reached the hourly limit for live lookups. Try again later.")
-    hits.append(now)
+    hits.extend([now] * cost)
 
 
 def matches(when: dict, answers: dict) -> bool:
@@ -142,7 +154,7 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 @app.get("/api/options")
 def options() -> dict:
-    return {k: DATA[k] for k in ("businesses", "places", "questions")}
+    return {k: DATA[k] for k in ("businesses", "places", "questions")} | {"accounts": accounts.enabled()}
 
 
 @app.get("/api/plan")
@@ -167,6 +179,7 @@ class IdeaReading(BaseModel):
     place: Literal["chicago", "suburb", "evanston", "skokie", "oakpark", "stickney", "unincorporated", "unknown"] = (
         Field(description="chicago includes its neighborhoods. suburb = any other Cook County town")
     )
+    area: str = Field(description="The neighborhood or town they named, such as 'Pilsen'. Empty if none")
     homefood: Literal["yes", "no", "unknown"] = Field(
         description="yes if the food includes meat, poultry, fish, cheesecake, cream or custard fillings, or alcohol"
     )
@@ -227,6 +240,7 @@ def check_fee(step_id: str, request: Request) -> dict:
 class ProviderQuery(BaseModel):
     step_id: str
     business: str
+    place: str = "chicago"
     area: str = Field(min_length=2, max_length=60)
 
 
@@ -237,6 +251,9 @@ def providers(q: ProviderQuery, request: Request) -> dict:
     if not step or not step["find"] or q.business not in BUSINESSES:
         raise HTTPException(404, "Unknown step or business type.")
     limit(request)
+    listed = accounts.listed_providers(request, q.step_id, q.business, q.place, q.area)
+    if len(listed) >= 3:
+        return {"listed": listed, "providers": []}
     results = TavilyClient().search(
         query=f"{step['find']} near {q.area}, Chicago area, Illinois",
         search_depth="advanced",
@@ -253,7 +270,37 @@ def providers(q: ProviderQuery, request: Request) -> dict:
         ProviderList,
     )
     real = {r["url"] for r in results}
-    return {"providers": [p for p in found["providers"] if p["url"] in real][:5]}
+    return {"listed": listed, "providers": [p for p in found["providers"] if p["url"] in real][:5]}
+
+
+class MarketQuery(BaseModel):
+    business: str
+    place: str
+    area: str = Field(min_length=2, max_length=60)
+    name: str = Field(default="", max_length=80)
+
+
+FOOD_KIND = {ours: theirs for theirs, ours in scout.PLAN_BUSINESS.items()}
+
+
+@app.post("/api/market")
+def market(q: MarketQuery, request: Request) -> dict:
+    """Food Scout's research. Licenses are left out because the plan already covers them."""
+    if q.business not in BUSINESSES or q.place not in PLACES:
+        raise HTTPException(404, "Unknown business type or place.")
+    limit(request, cost=5)
+    kind = FOOD_KIND[q.business]
+    where = scout.CHICAGO if q.place == "chicago" else scout.SUBURB
+    name = q.name.strip() or f"My {scout.FOOD_TYPES[kind]['noun']}"
+    todo = [s for s in scout.sections_for(name, kind, where, q.area, "Planning to open") if s["key"] != "compliance"]
+    with ThreadPoolExecutor(len(todo)) as pool:
+        sections = list(pool.map(scout.build_section, todo))
+    if not any(s["sources"] for s in sections):
+        raise HTTPException(502, "The research didn't work this time. Try again in a minute, or skip it.")
+    return {
+        "actions": scout.build_actions(name, kind, where, q.area, sections),
+        "sections": [{"title": s["title"], "text": s["text"]} for s in sections],
+    }
 
 
 class Question(BaseModel):

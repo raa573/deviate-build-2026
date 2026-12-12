@@ -72,14 +72,20 @@ progress { width:100%; height:8px; accent-color:var(--accent); display:block; ma
 .jump { background:none; border:0; border-bottom:1px solid var(--line); width:100%; text-align:left; padding:12px 0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; cursor:pointer; }
 .jump span { color:var(--soft); font-size:15px; } .jump.now b { color:var(--accent); } .jump.done b { color:var(--soft); text-decoration:line-through; }
 @media print { .trail, .walk { display:none !important; } }
+.top { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:center; }
+#account { font-size:15px; font-weight:400; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.plain { background:none; border:0; padding:4px 0; color:var(--accent); text-decoration:underline; cursor:pointer; font-size:inherit; }
+.field input:not([type=number]) { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px; }
+.md { overflow-wrap:anywhere; } .md ul, .md ol { margin:0 0 12px; } .md li { margin-bottom:6px; } .md p { max-width:none; }
+.tag { font-size:13px; font-weight:600; border:1px solid var(--line); border-radius:4px; padding:1px 6px; }
 </style>
 </head>
 <body>
-<header>Deviate <a href="/about" style="float:right;font-weight:400;font-size:16px">About us</a></header>
+<header class="top"><span>Deviate</span><span id="account"></span></header>
 <main>
   <ul class="trail" id="trail" aria-label="Your answers so far"></ul>
   <section id="view"></section>
-  <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay.</footer>
+  <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay. <a href="/about">About us</a></footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -109,12 +115,12 @@ async function busy(btn, out, label, work) {
   btn.disabled = false; btn.textContent = old;
 }
 const money = n => "$" + n.toLocaleString("en-US");
-const provider = p => el("li", {}, link(p.name, p.url), p.cost ? ` (${p.cost})` : "", ". " + p.what, p.phone ? `. ${p.phone}` : "");
+const provider = p => el("li", {}, link(p.name, p.url), p.sponsored && el("span", { className: "tag", style: "margin-left:8px" }, "Sponsored"), p.cost ? ` (${p.cost})` : "", ". " + p.what, p.phone ? `. ${p.phone}` : "");
 const btn = (text, onclick, alt) => el("button", { type: "button", className: alt ? "btn alt" : "btn", onclick }, text);
 
 // ---- What we know so far. Kept in this browser only. ----
 const KEY = "deviate:v2";
-let opts, plan, at = 0;
+let opts, plan, me = { email: null, profile: null };
 let state = { answers: {}, hints: {}, done: [] };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
 const keep = () => localStorage.setItem(KEY, JSON.stringify(state));
@@ -125,6 +131,8 @@ const applies = q => Object.entries(q.when || {}).every(([k, ok]) => ok.includes
 const live = () => opts.questions.filter(applies);
 function answer(id, value) {
   if (id === "business" && A().business !== value) delete A().numbers; // A different business needs different math.
+  if ((id === "business" || id === "place") && A()[id] !== value) { delete A().market; delete state.brief; } // And different research.
+  if (id === "market") delete state.brief; // Skipping drops earlier research.
   A()[id] = value; keep(); next();
 }
 function screen(...nodes) {
@@ -141,6 +149,7 @@ function shown(q) {
   const v = A()[q.id];
   if (q.type === "idea") return state.hints.summary || v;
   if (q.type === "money") return money(v) + " a year";
+  if (q.type === "market") return v === "skip" ? "Skipped" : v.area;
   if (q.type === "numbers") return v === "skip" ? "Not yet" : `${perDay(v).toLocaleString("en-US")} sales a day`;
   return q.options.find(o => o.id === v)?.label;
 }
@@ -158,7 +167,7 @@ function back(q) {
 
 function ask(q) {
   const top = [el("h1", {}, q.title), el("p", { className: "soft" }, q.help, q.link ? " " : "", q.link && link(q.link.label, q.link.url))];
-  const make = { idea: askIdea, money: askMoney, numbers: askNumbers, choice: askChoice }[q.type];
+  const make = { idea: askIdea, money: askMoney, numbers: askNumbers, choice: askChoice, market: askMarket }[q.type];
   screen(...top, ...make(q));
 }
 
@@ -202,6 +211,101 @@ function askMoney(q) {
     el("div", { className: "row gap" }, back(q) || "", el("button", { className: "btn" }, "Continue")));
   f.onsubmit = e => { e.preventDefault(); answer(q.id, +$("money").value); };
   return [f];
+}
+
+// ---- Food Scout's market research. ----
+// Turns the small set of markdown it writes into DOM nodes. Text stays text, and links must be http(s).
+function inline(text) {
+  return text.split(/(\*\*.+?\*\*|\[[^\]]+\]\(https?:(?:[^\s()]|\([^\s()]*\))+\))/).filter(Boolean).map(x => {
+    let m;
+    if (m = x.match(/^\*\*(.+)\*\*$/)) return el("b", {}, ...inline(m[1]));
+    if (m = x.match(/^\[([^\]]+)\]\((.+)\)$/)) return link(m[1], m[2]);
+    return x;
+  });
+}
+function markdown(text) {
+  const box = el("div", { className: "md" }); let list;
+  for (const line of text.split("\n")) {
+    const item = line.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)/), tag = item && (item[1] ? "OL" : "UL");
+    if (item) {
+      if (!list || list.tagName !== tag) box.append(list = el(tag.toLowerCase(), item[1] ? { start: +item[1] } : {}));
+      list.append(el("li", {}, ...inline(item[2])));
+    } else if (line.trim()) { list = null; box.append(el("p", {}, ...inline(line.trim().replace(/^#+\s*/, "").replace(/^_(.*)_$/, "$1")))); }
+  }
+  return box;
+}
+const placeName = () => ["evanston", "skokie", "oakpark", "stickney"].includes(A().place) ? opts.places.find(p => p.id === A().place).label : "";
+function text(id, label, help, value, props) {
+  const i = el("input", { type: "text", id, value: value || "", ...props }), l = el("label", {}, label); l.htmlFor = id;
+  return el("div", { className: "field" }, l, help && el("small", {}, help), i);
+}
+function askMarket(q) {
+  const old = A().market && A().market !== "skip" ? A().market : {}, saved = me.profile || {};
+  const go = el("button", { className: "btn" }, "Research my market"), out = el("div", { className: "out" });
+  out.setAttribute("aria-live", "polite");
+  const f = el("form", {},
+    text("area", "Neighborhood or town", "", old.area || state.hints.area || placeName() || saved.area, { required: true, minLength: 2, maxLength: 60, placeholder: "Bronzeville" }),
+    text("bizname", "Business name (optional)", "", old.name || saved.name, { maxLength: 80 }),
+    el("div", { className: "row gap" }, back(q) || "", go, btn("Skip this", () => answer("market", "skip"), true)), out);
+  f.onsubmit = async e => {
+    e.preventDefault(); go.disabled = true; go.textContent = "Researching, about 20 seconds…"; out.replaceChildren();
+    const m = { area: $("area").value.trim(), name: $("bizname").value.trim() };
+    try {
+      const brief = await api("/api/market", { business: A().business, place: A().place, ...m });
+      A().market = m; state.area = m.area; state.brief = brief; keep();
+      if (f.isConnected) showMarket(); // Don't pull people back if they moved on.
+    } catch (err) { out.replaceChildren(el("p", { className: "warn" }, err.message)); go.disabled = false; go.textContent = "Research my market"; }
+  };
+  return [f, state.brief && el("p", { style: "margin-top:16px" }, btn("See my last research", showMarket, true))].filter(Boolean);
+}
+function showMarket() {
+  const open = new Set([0]);
+  screen(el("h1", {}, `Your market in ${A().market.area}`),
+    el("div", { className: "summary" }, el("h2", { style: "margin-top:0" }, "Three things to do this week"), markdown(state.brief.actions)),
+    ...state.brief.sections.map((s, i) => el("details", { className: "step", style: "display:block", open: open.has(i) }, el("summary", {}, el("b", {}, s.title)), markdown(s.text))),
+    el("p", { className: "small soft", style: "margin-top:16px" }, "Written by AI from live web searches. Check the linked sources before you act on it."),
+    el("div", { className: "row gap" }, btn("Continue", next), btn("Change the area", () => ask(opts.questions.find(x => x.id === "market")), true)));
+}
+
+// ---- Optional accounts. Hidden when the site has no Supabase settings. ----
+function accountBar() {
+  const link = (label, onclick) => el("button", { type: "button", className: "plain", onclick }, label);
+  $("account").replaceChildren(...(!opts.accounts ? [] : me.email
+    ? [el("span", { className: "soft" }, me.email), link("Sign out", async () => { await api("/api/logout", {}).catch(() => {}); me = { email: null, profile: null }; accountBar(); })]
+    : [link("Sign in", () => signIn(false))]));
+}
+async function loadMe() {
+  if (opts.accounts) me = await api("/api/me").catch(() => me);
+  const s = me.profile; // Suggest the saved business on a new device. The person still confirms each answer.
+  if (s && !A().business) { state.hints = { ...state.hints, business: s.business, place: s.place, area: s.area }; keep(); }
+  accountBar();
+}
+function signIn(creating) {
+  const go = el("button", { className: "btn" }, creating ? "Create account" : "Sign in"), out = el("div", { className: "out" });
+  out.setAttribute("aria-live", "polite");
+  const f = el("form", {},
+    text("email", "Email", "", "", { type: "email", required: true, maxLength: 200, autocomplete: "email" }),
+    text("password", "Password", creating ? "At least 6 characters." : "", "", { type: "password", required: true, minLength: 6, maxLength: 200, autocomplete: creating ? "new-password" : "current-password" }),
+    creating && text("bizname", "Business name", "A working name is fine. You don't need an LLC yet.", A().market?.name, { required: true, maxLength: 160 }),
+    el("div", { className: "row gap" }, go, btn(creating ? "I already have an account" : "Create an account", () => signIn(!creating), true), btn("Back to my plan", next, true)), out);
+  f.onsubmit = e => { e.preventDefault(); busy(go, out, "One moment…", async () => {
+    const body = { email: $("email").value, password: $("password").value };
+    const r = await api(creating ? "/api/signup" : "/api/login", creating ? { ...body, business_name: $("bizname").value } : body);
+    if (r.confirm) return el("p", { className: "ok" }, "Check your email to confirm your account, then sign in.");
+    await loadMe(); next(); return [];
+  }); };
+  screen(el("h1", {}, creating ? "Create your account" : "Sign in"), el("p", { className: "soft" }, "An account is optional. It saves your business details, so you can pick them up on another device."), f);
+}
+function saveBox() {
+  if (!opts.accounts) return null;
+  const out = el("div", { className: "out" }); out.setAttribute("aria-live", "polite");
+  if (!me.email) return el("p", { className: "small walk" }, "Want to save your business details? ", el("button", { type: "button", className: "plain", onclick: () => signIn(true) }, "Create a free account"));
+  const m = A().market && A().market !== "skip" ? A().market : {};
+  const b = btn("Save my business", () => busy(b, out, "Saving…", async () => {
+    await api("/api/profile", { name: m.name || me.profile?.name || state.hints.summary || "My food business", business: A().business, place: A().place, area: m.area || "" });
+    return el("p", { className: "ok" }, "Saved to your account: your business name, type and area. Your progress stays on this device.");
+  }), true);
+  return el("div", { className: "walk", style: "margin-top:14px" }, b, out);
 }
 
 // Sales needed per open day to cover monthly costs plus the owner's pay.
@@ -266,9 +370,11 @@ function stepBody(s) {
     const b = el("button", { className: "btn alt" }, "Find help near me");
     const f = el("form", { className: "row", style: "margin-top:14px" }, area, b);
     f.onsubmit = e => { e.preventDefault(); state.area = area.value; keep(); busy(b, found, "Searching…", async () => {
-      const r = await api("/api/providers", { step_id: s.id, business: A().business, area: area.value });
+      const r = await api("/api/providers", { step_id: s.id, business: A().business, place: A().place, area: area.value });
+      const listed = r.listed.length ? [el("p", {}, "Listed with Deviate"), el("ul", { style: "margin-bottom:14px" }, ...r.listed.map(provider))] : [];
+      if (listed.length && !r.providers.length) return listed;
       if (!r.providers.length) return el("p", {}, "We didn't find a good match. Try a nearby town or a larger area.");
-      return [el("ul", {}, ...r.providers.map(provider)), el("p", { className: "small soft", style: "margin-top:8px" }, "Found by web search. We haven't vetted these providers.")];
+      return [...listed, el("ul", {}, ...r.providers.map(provider)), el("p", { className: "small soft", style: "margin-top:8px" }, "Found by web search. We haven't vetted these providers.")];
     }); };
     body.append(f, found);
   }
@@ -293,12 +399,14 @@ function overview() {
     el("div", { className: "summary" },
       el("div", {}, "Government fees we could confirm: ", el("strong", {}, range)),
       el("div", { className: "small soft" }, (t.unconfirmed.length ? `Not included, because the cost varies or isn't published: ${t.unconfirmed.map(x => x[0].toLowerCase() + x.slice(1)).join("; ")}. ` : "") + `Rent, equipment and insurance are extra. Last checked ${plan.checked}.`),
+      state.brief && el("div", { style: "margin-top:8px" }, el("button", { type: "button", className: "plain", onclick: showMarket }, `See your market research for ${A().market.area}`)),
       n && n !== "skip" && el("div", { style: "margin-top:8px" }, `Your target: about ${perDay(n).toLocaleString("en-US")} sales a day.`),
       bar, el("div", { className: "small" }, `${count} of ${plan.steps.length} done`)),
     el("div", { className: "row walk" },
       left >= 0 ? btn(count ? "Continue" : "Start step 1", () => walk(left)) : el("b", { className: "ok" }, "Every step is done. Time to open!"),
       btn("Print", () => { $("view").querySelectorAll("details").forEach(d => d.open = true); print(); }, true),
       btn("Start over", () => { if (confirm("Clear your answers and progress?")) { state = { answers: {}, hints: {}, done: [] }; keep(); next(); } }, true)),
+    saveBox(),
     el("div", {}, ...list(s => el("details", { className: "step", style: "display:block" }, el("summary", {}, el("b", {}, (isDone(s) ? "✓ " : "") + s.title), el("span", { className: "price" }, s.fee.label)), stepBody(s)))));
 }
 function list(view) {
@@ -333,7 +441,7 @@ function questionBox() {
   return el("section", { className: "ask" }, el("h2", {}, "Stuck on this step?"), el("p", { className: "soft" }, "Ask a question. We search official city, county and state sites for the answer."), f, out);
 }
 
-api("/api/options").then(o => { opts = o; next(); }).catch(e => $("view").append(el("p", { className: "warn" }, e.message)));
+api("/api/options").then(async o => { opts = o; await loadMe(); next(); }).catch(e => $("view").append(el("p", { className: "warn" }, e.message)));
 </script>
 </body>
 </html>

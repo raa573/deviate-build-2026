@@ -341,8 +341,9 @@ def build_section(section: dict) -> dict:
             f"{section['instruction']}\n\nSOURCES:\n{format_sources(results)}", title=section["title"]
         )
         return {**section, "text": text, "sources": results}
-    except Exception as exc:  # noqa: BLE001 - shown to the user as a section-level notice
-        return {**section, "text": f"_This section could not be built: {exc}_", "sources": []}
+    except Exception as exc:  # noqa: BLE001 - visitors see a plain notice, the log gets the detail
+        print(f"Food Scout: {section['title']} failed: {exc!r}", file=sys.stderr)
+        return {**section, "text": "_This section could not be built right now. Please try again._", "sources": []}
 
 
 def build_actions(name: str, kind: str, where: str, area: str, sections: list[dict]) -> str:

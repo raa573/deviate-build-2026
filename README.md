@@ -16,10 +16,14 @@ uv run python -m pytest                    # data checks, no keys needed
 | `deviate/plan.json` | The decision tree (`questions`) and every step (`steps`): office, fee, form, local help and official source. Edit this to change either one. |
 | `deviate/app.py` | Builds each plan. Uses Claude and Tavily to re-check fees, find providers and answer questions. |
 | `deviate/static/index.html` | The whole website |
+| `deviate/accounts.py` | Optional sign-in, saved business and listed providers, using `auth.py` and `profiles.py` |
+| `main-street-scout/scout.py` | Food Scout, which writes the market research step |
 
 **How the tree branches:** a question appears only when its `when` rule matches earlier answers. A step's `variants` work the same way, and can change its details or `skip` it.
 
 **The rule for fees:** a fee goes in `plan.json` only with a link to the official page that states it. If we can't confirm one, leave `min` and `max` as `null` and say so in the label. Update `checked` after re-checking the sources.
+
+**Hosting:** Vercel runs the site from `main` using `vercel.json` and `[tool.vercel]` in `pyproject.toml`. It needs `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Packages the website needs go in `dependencies`. Everything else goes in the `dev` group.
 
 ---
 
