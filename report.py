@@ -18,6 +18,8 @@ from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
 
+from deviate.tracking import clean
+
 PAGE = 1000
 
 
@@ -38,14 +40,16 @@ def summarize(events: list[dict], intros: list[dict]) -> dict:
     """Turn raw rows into the counts we quote. Founders are counted once each, by their browser id."""
     people = lambda rows: len({r["visitor"] for r in rows if r.get("visitor")})  # noqa: E731
     of = lambda kind: [e for e in events if e["kind"] == kind]  # noqa: E731
-    providers: dict[str, dict] = defaultdict(lambda: {"shown": 0, "clicks": 0, "intros": 0, "sponsored": False})
-    for e in events:
+    # Each founder counts once per provider, so reloading a page or clicking twice cannot pad a number.
+    seen: dict[str, dict] = defaultdict(lambda: {"shown": set(), "clicks": set(), "intros": 0, "sponsored": False})
+    for n, e in enumerate(events):
         if e["kind"] in ("shown", "click") and e.get("provider"):
-            row = providers[e["provider"]]
-            row["shown" if e["kind"] == "shown" else "clicks"] += 1
+            row = seen[clean(e["provider"])]
+            row["shown" if e["kind"] == "shown" else "clicks"].add(e.get("visitor") or n)
             row["sponsored"] = row["sponsored"] or bool(e.get("sponsored"))
     for r in intros:
-        providers[r["provider"]]["intros"] += 1
+        seen[clean(r["provider"])]["intros"] += 1
+    providers = {k: {**v, "shown": len(v["shown"]), "clicks": len(v["clicks"])} for k, v in seen.items()}
     return {
         "visitors": people(of("visit")),
         "planners": people(of("plan")),
@@ -53,7 +57,7 @@ def summarize(events: list[dict], intros: list[dict]) -> dict:
         "intros": len(intros),
         "by_business": Counter(e["business"] for e in {e["visitor"]: e for e in of("plan")}.values() if e.get("business")),
         "by_step": Counter(e["step_id"] for e in of("search") if e.get("step_id")),
-        "by_area": Counter(e["area"].strip().title() for e in of("search") if e.get("area")),
+        "by_area": Counter(clean(e["area"]).title() for e in of("search") if e.get("area")),
         "providers": dict(sorted(providers.items(), key=lambda kv: (-kv[1]["intros"], -kv[1]["clicks"], -kv[1]["shown"]))),
     }
 
@@ -70,7 +74,7 @@ def show(s: dict, days: int) -> None:
             for name, n in counts.most_common(10):
                 print(f"  {n:>5}  {name}")
     if s["providers"]:
-        print("\nProviders: times shown, clicks, introduction requests")
+        print("\nProviders: founders who saw them, founders who clicked, introduction requests")
         for name, c in list(s["providers"].items())[:40]:
             print(f"  {c['shown']:>5} {c['clicks']:>5} {c['intros']:>5}  {name}{'  (sponsored)' if c['sponsored'] else ''}")
     print()
@@ -90,6 +94,7 @@ def main() -> None:
         waiting = [r for r in intros if r["status"] == "new"]
         print(f"Introduction requests waiting: {len(waiting)}")
         for r in waiting:
+            r = {k: clean(v) if isinstance(v, str) else v for k, v in r.items()}  # Typed by strangers. Keep it printable.
             contact = ", ".join(x for x in (r["email"], r["phone"]) if x)
             print(f"\n  {r['at'][:10]}  {r['name']} ({contact})\n    wants: {r['provider']} {r['provider_url']}\n    step: {r['step_id']}  area: {r['area']}")
             if r["note"]:

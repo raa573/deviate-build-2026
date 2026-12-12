@@ -88,7 +88,7 @@ def build_plan(answers: dict) -> dict:
     known = [s["fee"] for s in steps if s["fee"]["min"] is not None]
     return {
         "checked": DATA["checked"],
-        "steps": [{**s, "help": [DATA["providers"][h] for h in s["help"]]} for s in steps],
+        "steps": [{**s, "help": tracking.stamp(s["id"], "plan", [DATA["providers"][h] for h in s["help"]])} for s in steps],
         "total": {
             "min": sum(f["min"] for f in known),
             "max": sum(f["max"] for f in known),
@@ -267,6 +267,7 @@ def providers(q: ProviderQuery, request: Request) -> dict:
         raise HTTPException(404, "Unknown step or business type.")
     limit(request)
     listed = accounts.listed_providers(request, q.step_id, q.business, q.place, q.area)
+    listed = tracking.stamp(q.step_id, "listed", listed)
     if len(listed) >= 3:
         count_shown(q, listed, [])
         return {"listed": listed, "providers": []}
@@ -286,7 +287,7 @@ def providers(q: ProviderQuery, request: Request) -> dict:
         ProviderList,
     )
     real = {r["url"] for r in results}
-    picked = [p for p in found["providers"] if p["url"] in real][:5]
+    picked = tracking.stamp(q.step_id, "search", [p for p in found["providers"] if p["url"] in real][:5])
     count_shown(q, listed, picked)
     return {"listed": listed, "providers": picked}
 

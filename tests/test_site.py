@@ -212,10 +212,12 @@ def counted(web, monkeypatch):
     return web, saved
 
 
+# The stamp the server would have put on this provider when it showed it, with the test secret key.
+STAMP = "1a0388d0e2c0b042d20412927781b6f5"
 INTRO = {
     "name": "Ana Lopez", "email": "ana@example.com", "consent": True, "provider": "Pilsen Kitchen",
     "provider_url": "https://kitchen.example", "source": "search", "step_id": "kitchen", "business": "truck",
-    "place": "chicago", "area": "Pilsen",
+    "place": "chicago", "area": "Pilsen", "token": STAMP,
 }
 
 
@@ -229,11 +231,12 @@ def test_counting_is_off_without_the_secret_key(web, monkeypatch):
 def test_events_are_counted_without_names(counted):
     web, saved = counted
     assert web.get("/api/options").json()["counting"] is True
-    body = {"kind": "click", "visitor": "abc-123", "business": "truck", "step_id": "kitchen", "provider": "Pilsen Kitchen", "source": "search"}
+    body = {"kind": "click", "visitor": "abc-123", "business": "truck", "step_id": "kitchen", "provider": "Pilsen Kitchen",
+            "provider_url": "https://kitchen.example", "source": "search", "token": STAMP}
     assert web.post("/api/event", json=body, headers={"x-forwarded-for": "9.9.9.9"}).status_code == 200
     table, row = saved[0]
     assert table == "site_events" and row["kind"] == "click" and row["provider"] == "Pilsen Kitchen"
-    assert "9.9.9.9" not in str(row) and not {"name", "email", "phone"} & set(row)
+    assert "9.9.9.9" not in str(row) and not {"name", "email", "phone", "token"} & set(row)
     assert web.post("/api/event", json={"kind": "made-up"}).status_code == 422
 
 
@@ -261,6 +264,25 @@ def test_intro_needs_consent_and_a_real_email(counted):
     table, row = saved[0]
     assert table == "intro_requests" and row["name"] == "Ana Lopez" and row["consent"] is True
     assert "website" not in row
+
+
+def test_only_providers_the_site_showed_can_be_counted(counted):
+    from deviate import tracking
+
+    web, saved = counted
+    click = {"kind": "click", "step_id": "kitchen", "provider": "Pilsen Kitchen", "provider_url": "https://kitchen.example", "source": "search"}
+    for forged in (click, {**click, "token": "0" * 32}, {**click, "token": STAMP, "provider": "Someone Else"}, {**click, "token": STAMP, "sponsored": True}):
+        assert web.post("/api/event", json=forged).status_code == 200
+    assert web.post("/api/intro", json={**INTRO, "token": ""}).status_code == 400
+    assert web.post("/api/intro", json={**INTRO, "provider": "Someone Else"}).status_code == 400
+    assert saved == []
+    assert tracking.stamp("kitchen", "search", [{"name": "Pilsen Kitchen", "url": "https://kitchen.example"}])[0]["token"] == STAMP
+
+
+def test_stored_text_has_no_control_characters(counted):
+    web, saved = counted
+    assert web.post("/api/intro", json={**INTRO, "name": "Ana\x1b[2J Lopez", "note": "call\x07 me\u202e"}).status_code == 200
+    assert saved[0][1]["name"] == "Ana[2J Lopez" and saved[0][1]["note"] == "call me"
 
 
 def test_intro_requests_are_limited_each_hour(counted):
@@ -296,3 +318,5 @@ def test_report_counts_each_founder_once():
     assert (s["visitors"], s["planners"], s["searchers"], s["intros"]) == (2, 1, 1, 1)
     assert s["by_business"] == {"truck": 1} and s["by_area"] == {"Pilsen": 1}
     assert s["providers"]["Pilsen Kitchen"] == {"shown": 1, "clicks": 1, "intros": 1, "sponsored": False}
+    again = events + [{"kind": "click", "visitor": "a", "provider": "Pilsen Kitchen"}] * 50
+    assert report.summarize(again, [])["providers"]["Pilsen Kitchen"]["clicks"] == 1
