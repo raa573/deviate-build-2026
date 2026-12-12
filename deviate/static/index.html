@@ -288,8 +288,8 @@ function overview() {
   const left = plan.steps.findIndex(s => !isDone(s)), count = plan.steps.filter(isDone).length, n = A().numbers;
   const bar = el("progress", { max: plan.steps.length, value: count }); bar.setAttribute("aria-label", "Steps done");
   const fits = state.hints.summary && state.hints.business === A().business;
-  const name = fits ? state.hints.summary : opts.businesses.find(b => b.id === A().business).label.toLowerCase();
-  screen(el("h1", {}, `${plan.steps.length} steps to open ${/^(a|an|my|the) /.test(name) ? name : "your " + name}`),
+  const title = fits ? `steps to open ${/^(a|an|my|the) /.test(state.hints.summary) ? "" : "your "}${state.hints.summary}` : "steps to opening day";
+  screen(el("h1", {}, `${plan.steps.length} ${title}`),
     el("div", { className: "summary" },
       el("div", {}, "Government fees we could confirm: ", el("strong", {}, range)),
       el("div", { className: "small soft" }, (t.unconfirmed.length ? `Not included, because the cost varies or isn't published: ${t.unconfirmed.map(x => x[0].toLowerCase() + x.slice(1)).join("; ")}. ` : "") + `Rent, equipment and insurance are extra. Last checked ${plan.checked}.`),
