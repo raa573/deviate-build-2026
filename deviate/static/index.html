@@ -49,40 +49,36 @@ ul { margin:0; padding-left:20px; }
 .out { margin-top:12px; } .out:empty { display:none; }
 .warn { color:var(--warn); font-weight:600; } .ok { color:var(--accent); font-weight:600; }
 .ask { margin:48px 0; } .answer { white-space:pre-line; }
-footer { border-top:1px solid var(--line); padding:20px 0 48px; }
+footer { margin-top:48px; border-top:1px solid var(--line); padding:20px 0 48px; }
 h1:focus { outline:none; }
 [hidden] { display:none !important; }
 @media (max-width:480px) { dl { grid-template-columns:1fr; gap:0; } dd { margin-bottom:10px; } }
 @media print { .btn, .ask, .row, header { display:none !important; } }
+.trail { display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 0; padding:0; list-style:none; }
+.trail button { background:var(--tint); border:0; border-radius:8px; padding:6px 12px; font-size:15px; cursor:pointer; text-align:left; }
+.trail button:hover { text-decoration:underline; }
+textarea { font:inherit; color:inherit; width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; min-height:120px; resize:vertical; }
+.pick { width:100%; background:none; border:1px solid var(--line); border-radius:8px; padding:14px 16px; text-align:left; cursor:pointer; }
+.pick:hover { border-color:var(--accent); background:var(--tint); }
+.pick.hit { border:2px solid var(--accent); }
+.pick span { display:block; font-size:15px; color:var(--soft); }
+.pick .tag { color:var(--accent); font-weight:600; }
+.field { margin:0 0 18px; max-width:420px; }
+.field label { font-weight:600; display:block; } .field small { color:var(--soft); display:block; margin-bottom:6px; }
+input[type=number] { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px; }
+.row.gap { margin-top:24px; }
+.big { font-size:clamp(34px,7vw,52px); font-weight:700; line-height:1.1; letter-spacing:-.02em; margin:0 0 6px; }
+progress { width:100%; height:8px; accent-color:var(--accent); display:block; margin:14px 0 0; }
+.jump { background:none; border:0; border-bottom:1px solid var(--line); width:100%; text-align:left; padding:12px 0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; cursor:pointer; }
+.jump span { color:var(--soft); font-size:15px; } .jump.now b { color:var(--accent); } .jump.done b { color:var(--soft); text-decoration:line-through; }
+@media print { .trail, .walk { display:none !important; } }
 </style>
 </head>
 <body>
 <header>Deviate</header>
 <main>
-  <section id="start">
-    <h1>Open a food business in Cook County, one step at a time</h1>
-    <p>Answer two questions. You get every step to opening day, with the office, the fee, the form and people nearby who can help. It's free.</p>
-    <form id="form">
-      <fieldset><legend>What do you want to open?</legend><div class="choices" id="businesses"></div></fieldset>
-      <label class="label" for="place">Where will you make the food?</label>
-      <select id="place" required></select>
-      <p class="small soft" style="margin-top:8px">Unincorporated means your address isn't inside any city or village.</p>
-      <p style="margin-top:22px"><button class="btn">Show my steps</button></p>
-    </form>
-  </section>
-
-  <section id="plan" hidden>
-    <h1 id="title" tabindex="-1"></h1>
-    <div class="summary" id="total"></div>
-    <div class="row"><button class="btn alt" id="back">Change my answers</button><button class="btn alt" id="print">Print</button></div>
-    <div id="steps"></div>
-    <section class="ask">
-      <h2>Ask a question</h2>
-      <p class="soft">We search official city, county and state sites for the answer.</p>
-      <form id="ask" class="row"><input type="text" id="question" maxlength="500" minlength="3" required aria-label="Your question" placeholder="Can I sell cheesecake from home?"><button class="btn">Ask</button></form>
-      <div class="out" id="answer" aria-live="polite"></div>
-    </section>
-  </section>
+  <ul class="trail" id="trail" aria-label="Your answers so far"></ul>
+  <section id="view"></section>
   <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay.</footer>
 </main>
 <script>
@@ -90,7 +86,7 @@ const $ = id => document.getElementById(id);
 // Build DOM nodes with text only, so nothing from the web or the model is treated as HTML.
 function el(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);
-  n.append(...kids.filter(k => k != null && k !== ""));
+  n.append(...kids.filter(k => k != null && k !== "" && k !== false));
   return n;
 }
 function link(text, url) {
@@ -114,13 +110,139 @@ async function busy(btn, out, label, work) {
 }
 const money = n => "$" + n.toLocaleString("en-US");
 const provider = p => el("li", {}, link(p.name, p.url), p.cost ? ` (${p.cost})` : "", ". " + p.what, p.phone ? `. ${p.phone}` : "");
-let opts, now;
+const btn = (text, onclick, alt) => el("button", { type: "button", className: alt ? "btn alt" : "btn", onclick }, text);
 
-function choice(b, i) {
-  return el("label", { className: "choice" }, el("input", { type: "radio", name: "business", value: b.id, required: true }), el("span", {}, b.label, el("span", {}, b.hint)));
+// ---- What we know so far. Kept in this browser only. ----
+const KEY = "deviate:v2";
+let opts, plan, at = 0;
+let state = { answers: {}, hints: {}, done: [] };
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+const keep = () => localStorage.setItem(KEY, JSON.stringify(state));
+const A = () => state.answers;
+
+// ---- The decision tree. A question shows only when its "when" rule matches the answers. ----
+const applies = q => Object.entries(q.when || {}).every(([k, ok]) => ok.includes(A()[k]));
+const live = () => opts.questions.filter(applies);
+function answer(id, value) {
+  if (id === "business" && A().business !== value) delete A().numbers; // A different business needs different math.
+  A()[id] = value; keep(); next();
+}
+function screen(...nodes) {
+  $("view").replaceChildren(...nodes.filter(Boolean));
+  trail(); scrollTo(0, 0);
+  const h = $("view").querySelector("h1"); h.tabIndex = -1; h.focus({ preventScroll: true });
+}
+function next() {
+  if (A().business === "cottage" && A().homefood === "yes") return notAtHome();
+  const q = live().find(q => A()[q.id] === undefined);
+  q ? ask(q) : showPlan();
+}
+function shown(q) {
+  const v = A()[q.id];
+  if (q.type === "idea") return state.hints.summary || v;
+  if (q.type === "money") return money(v) + " a year";
+  if (q.type === "numbers") return v === "skip" ? "Not yet" : `${perDay(v).toLocaleString("en-US")} sales a day`;
+  return q.options.find(o => o.id === v)?.label;
+}
+function trail() {
+  $("trail").replaceChildren(...live().filter(q => A()[q.id] !== undefined).map(q => {
+    const b = el("button", { type: "button", onclick: () => ask(q) }, `${q.short}: ${shown(q)}`);
+    b.setAttribute("aria-label", `Change ${q.short}: ${shown(q)}`);
+    return el("li", {}, b);
+  }));
+}
+function back(q) {
+  const list = live(), i = list.indexOf(q);
+  return i > 0 && btn("Back", () => ask(list[i - 1]), true);
 }
 
-function stepView(s, done, save) {
+function ask(q) {
+  const top = [el("h1", {}, q.title), el("p", { className: "soft" }, q.help, q.link ? " " : "", q.link && link(q.link.label, q.link.url))];
+  const make = { idea: askIdea, money: askMoney, numbers: askNumbers, choice: askChoice }[q.type];
+  screen(...top, ...make(q));
+}
+
+function askIdea(q) {
+  const box = el("textarea", { id: "idea", maxLength: 600, required: true, minLength: 3, value: A().idea || "", placeholder: "A fried chicken restaurant that lets me replace my $60,000 salary" });
+  box.setAttribute("aria-label", q.title);
+  const go = el("button", { className: "btn" }, "Start"), out = el("div", { className: "out" });
+  out.setAttribute("aria-live", "polite");
+  const form = el("form", {}, box, el("div", { className: "row gap" }, go), out);
+  form.onsubmit = async e => {
+    e.preventDefault(); go.disabled = true; go.textContent = "Reading your idea…";
+    const text = box.value.trim();
+    let hints = {};
+    try { hints = await api("/api/idea", { idea: text }); } catch {} // Suggestions are a bonus. The tree works without them.
+    if (hints.is_food_business === false) {
+      go.disabled = false; go.textContent = "Start";
+      return out.replaceChildren(el("p", { className: "warn" }, "Deviate only covers food businesses for now. What would you cook, bake or sell?"));
+    }
+    state = { answers: { idea: text }, hints, done: [] }; keep(); next();
+  };
+  return [form];
+}
+
+function askChoice(q) {
+  const hint = A()[q.id] === undefined ? state.hints[q.id] : null;
+  return [el("div", { className: "choices" }, ...q.options.map(o => {
+    const mine = A()[q.id] === o.id, hit = hint === o.id;
+    return el("button", { type: "button", className: "pick" + (mine || hit ? " hit" : ""), onclick: () => answer(q.id, o.id) },
+      o.label, o.hint && el("span", {}, o.hint), (mine || hit) && el("span", { className: "tag" }, mine ? "Your current answer" : "Sounds like your idea"));
+  })), el("div", { className: "row gap" }, back(q) || "")];
+}
+
+function field(id, label, help, value, props) {
+  const i = el("input", { type: "number", id, required: true, inputMode: "decimal", ...props });
+  if (value != null) i.value = value;
+  const l = el("label", {}, label); l.htmlFor = id;
+  return el("div", { className: "field" }, l, help && el("small", {}, help), i);
+}
+function askMoney(q) {
+  const f = el("form", {}, field("money", "Dollars a year", "", A()[q.id] ?? (state.hints.income || null), { min: 1, max: 10000000, step: "any" }),
+    el("div", { className: "row gap" }, back(q) || "", el("button", { className: "btn" }, "Continue")));
+  f.onsubmit = e => { e.preventDefault(); answer(q.id, +$("money").value); };
+  return [f];
+}
+
+// Sales needed per open day to cover monthly costs plus the owner's pay.
+const perMonth = n => (A().income / 12 + n.costs) / (n.sale * (1 - n.food / 100));
+const perDay = n => Math.ceil(perMonth(n) / (n.days * 52 / 12));
+function askNumbers(q) {
+  const v = A().numbers && A().numbers !== "skip" ? A().numbers : {};
+  const f = el("form", {},
+    field("sale", "Average sale, in dollars", "What one customer spends per order.", v.sale, { min: 0.5, step: "any", placeholder: "15" }),
+    field("days", "Days open each week", "", v.days, { min: 1, max: 7, step: 1, placeholder: "6" }),
+    field("costs", "Monthly costs, in dollars", "Rent, staff, utilities, insurance and loan payments. Leave out ingredients and your own pay.", v.costs, { min: 0, step: "any", placeholder: "12000" }),
+    field("food", "Ingredients and packaging, as a % of each sale", "We filled in 30 as a starting guess. Change it if you know yours.", v.food ?? 30, { min: 0, max: 95, step: "any" }),
+    el("div", { className: "row gap" }, back(q) || "", el("button", { className: "btn" }, "Do the math"), btn("I don't know these yet", () => answer("numbers", "skip"), true)));
+  f.onsubmit = e => {
+    e.preventDefault();
+    A().numbers = Object.fromEntries(["sale", "days", "costs", "food"].map(k => [k, +$(k).value])); keep(); result(q);
+  };
+  return [f];
+}
+function result(q) {
+  const n = A().numbers;
+  screen(el("h1", {}, "Can you see yourself selling this much?"),
+    el("div", { className: "summary" },
+      el("p", { className: "big" }, `${perDay(n).toLocaleString("en-US")} sales a day`),
+      el("p", {}, `That's about ${money(Math.round(perMonth(n) * n.sale))} in sales a month. It covers your ${money(n.costs)} in costs, your ingredients, and ${money(A().income)} a year for you before taxes.`)),
+    el("p", { className: "soft" }, "This is simple math on your own guesses, not a forecast. A free advisor can check it with you, and that's the first step in your plan."),
+    el("div", { className: "row gap" }, btn("Yes, show my steps", next), btn("Change the numbers", () => ask(q), true),
+      btn("Look at another way to sell", () => ask(opts.questions.find(x => x.id === "business")), true)));
+}
+function notAtHome() {
+  const go = id => () => { delete A().homefood; answer("business", id); };
+  screen(el("h1", {}, "This food can't be made in a home kitchen"),
+    el("p", {}, "Illinois law keeps it out of home-based food businesses. You can still sell it. You need a licensed kitchen, and you don't have to open a full restaurant to get one."),
+    el("div", { className: "choices" }, ...[["caterer", "Cater from a shared kitchen", "Rent kitchen time and cook for events"], ["truck", "Start a food truck", "Cook on board or sell pre-wrapped food"], ["restaurant", "Open a restaurant", "Your own space, and the biggest commitment"]]
+      .map(([id, l, h]) => el("button", { type: "button", className: "pick", onclick: go(id) }, l, el("span", {}, h)))),
+    el("div", { className: "row gap" }, btn("Change what I'll sell from home", () => ask(opts.questions.find(x => x.id === "homefood")), true)),
+    el("p", { className: "small", style: "margin-top:16px" }, "Source: ", link("Illinois Extension, prohibited foods", "https://extension.illinois.edu/cottage-food/prohibited-foods")));
+}
+
+// ---- The plan, walked one step at a time. ----
+function stepBody(s) {
   const row = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
   const o = s.office, out = el("div", { className: "out" }), found = el("div", { className: "out" });
   out.setAttribute("aria-live", "polite"); found.setAttribute("aria-live", "polite");
@@ -130,80 +252,88 @@ function stepView(s, done, save) {
   if (s.help.length) dl.append(...row("Local help", el("ul", {}, ...s.help.map(provider))));
   if (s.sources.length) dl.append(...row("Source", ...s.sources.flatMap((x, i) => [i ? ", " : "", link(x.label, x.url)])));
   const body = el("div", { className: "body" }, el("p", {}, s.why), s.tip && el("p", {}, s.tip), dl);
-
   if (s.checkable) {
-    const b = el("button", { className: "btn alt", type: "button" }, "Check this fee now");
-    b.onclick = () => busy(b, out, "Reading the official page…", async () => {
+    const b = btn("Check this fee now", () => busy(b, out, "Reading the official page…", async () => {
       const r = await api("/api/check/" + s.id, {});
       const [text, cls] = { confirmed: ["Fee confirmed today", "ok"], changed: ["This fee may have changed", "warn"], unclear: ["Could not confirm this fee", "warn"] }[r.status];
       return [el("p", { className: cls }, text), el("p", {}, r.note), r.quote && el("p", { className: "soft" }, `The page says: “${r.quote}”`)].filter(Boolean);
-    });
+    }), true);
     body.append(el("div", { className: "row" }, b), out);
   }
   if (s.find) {
-    const area = el("input", { type: "text", maxLength: 60, minLength: 2, required: true, placeholder: "Neighborhood, town or ZIP" });
+    const area = el("input", { type: "text", maxLength: 60, minLength: 2, required: true, placeholder: "Neighborhood, town or ZIP", value: state.area || "" });
     area.setAttribute("aria-label", "Neighborhood, town or ZIP");
     const b = el("button", { className: "btn alt" }, "Find help near me");
     const f = el("form", { className: "row", style: "margin-top:14px" }, area, b);
-    f.onsubmit = e => { e.preventDefault(); busy(b, found, "Searching…", async () => {
-      const r = await api("/api/providers", { step_id: s.id, business: now.business, area: area.value });
+    f.onsubmit = e => { e.preventDefault(); state.area = area.value; keep(); busy(b, found, "Searching…", async () => {
+      const r = await api("/api/providers", { step_id: s.id, business: A().business, area: area.value });
       if (!r.providers.length) return el("p", {}, "We didn't find a good match. Try a nearby town or a larger area.");
       return [el("ul", {}, ...r.providers.map(provider)), el("p", { className: "small soft", style: "margin-top:8px" }, "Found by web search. We haven't vetted these providers.")];
     }); };
     body.append(f, found);
   }
-  const box = el("input", { type: "checkbox", checked: done });
-  box.setAttribute("aria-label", "Done: " + s.title);
-  const wrap = el("div", { className: "step" + (done ? " done" : "") }, box, el("details", {}, el("summary", {}, el("b", {}, s.title), el("span", { className: "price" }, s.fee.label)), body));
-  box.onchange = () => { wrap.classList.toggle("done", box.checked); save(s.id, box.checked); };
-  return wrap;
+  return body;
 }
 
-async function show(business, place) {
-  const p = await api(`/api/plan?business=${encodeURIComponent(business)}&place=${encodeURIComponent(place)}`);
-  now = { business, place };
-  const key = `deviate:${business}:${place}`;
-  const done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
-  const label = (list, id) => list.find(x => x.id === id).label;
-  $("title").textContent = `${label(opts.businesses, business)}: your ${p.steps.length} steps`;
-  const count = el("span");
-  const tally = () => count.textContent = `${p.steps.filter(s => done.has(s.id)).length} of ${p.steps.length} steps done.`;
-  const save = (id, on) => { on ? done.add(id) : done.delete(id); localStorage.setItem(key, JSON.stringify([...done])); tally(); };
-  tally();
-  const t = p.total, range = t.min === t.max ? money(t.min) : `${money(t.min)} to ${money(t.max)}`;
-  $("total").replaceChildren(
-    el("div", {}, "Government fees we could confirm: ", el("strong", {}, range)),
-    el("div", { className: "small soft" }, (t.unconfirmed.length ? `Not included, because the cost varies or isn't published: ${t.unconfirmed.map(x => x[0].toLowerCase() + x.slice(1)).join("; ")}. ` : "") + `Rent, equipment and insurance are extra. Place: ${label(opts.places, place)}. Last checked ${p.checked}.`),
-    el("div", { style: "margin-top:8px" }, count));
+async function showPlan() {
+  try {
+    const choices = Object.entries(A()).filter(([, v]) => typeof v === "string" && v.length < 40);
+    plan = await api("/api/plan?" + new URLSearchParams(choices));
+  } catch (e) { return screen(el("h1", {}, "We couldn't load your plan"), el("p", { className: "warn" }, e.message), btn("Try again", showPlan)); }
+  overview();
+}
+const isDone = s => state.done.includes(s.id);
+function overview() {
+  const t = plan.total, range = t.min === t.max ? money(t.min) : `${money(t.min)} to ${money(t.max)}`;
+  const left = plan.steps.findIndex(s => !isDone(s)), count = plan.steps.filter(isDone).length, n = A().numbers;
+  const bar = el("progress", { max: plan.steps.length, value: count }); bar.setAttribute("aria-label", "Steps done");
+  const fits = state.hints.summary && state.hints.business === A().business;
+  const name = fits ? state.hints.summary : opts.businesses.find(b => b.id === A().business).label.toLowerCase();
+  screen(el("h1", {}, `${plan.steps.length} steps to open ${/^(a|an|my|the) /.test(name) ? name : "your " + name}`),
+    el("div", { className: "summary" },
+      el("div", {}, "Government fees we could confirm: ", el("strong", {}, range)),
+      el("div", { className: "small soft" }, (t.unconfirmed.length ? `Not included, because the cost varies or isn't published: ${t.unconfirmed.map(x => x[0].toLowerCase() + x.slice(1)).join("; ")}. ` : "") + `Rent, equipment and insurance are extra. Last checked ${plan.checked}.`),
+      n && n !== "skip" && el("div", { style: "margin-top:8px" }, `Your target: about ${perDay(n).toLocaleString("en-US")} sales a day.`),
+      bar, el("div", { className: "small" }, `${count} of ${plan.steps.length} done`)),
+    el("div", { className: "row walk" },
+      left >= 0 ? btn(count ? "Continue" : "Start step 1", () => walk(left)) : el("b", { className: "ok" }, "Every step is done. Time to open!"),
+      btn("Print", () => { $("view").querySelectorAll("details").forEach(d => d.open = true); print(); }, true),
+      btn("Start over", () => { if (confirm("Clear your answers and progress?")) { state = { answers: {}, hints: {}, done: [] }; keep(); next(); } }, true)),
+    el("div", {}, ...list(s => el("details", { className: "step", style: "display:block" }, el("summary", {}, el("b", {}, (isDone(s) ? "✓ " : "") + s.title), el("span", { className: "price" }, s.fee.label)), stepBody(s)))));
+}
+function list(view) {
   const nodes = []; let phase;
-  for (const s of p.steps) {
-    if (s.phase !== phase) nodes.push(el("h2", {}, phase = s.phase));
-    nodes.push(stepView(s, done.has(s.id), save));
-  }
-  $("steps").replaceChildren(...nodes);
-  $("answer").replaceChildren();
-  const next = [...$("steps").querySelectorAll(".step:not(.done) details")][0];
-  if (next) next.open = true;
-  $("start").hidden = true; $("plan").hidden = false;
-  history.replaceState(null, "", `#${business}/${place}`);
-  scrollTo(0, 0); $("title").focus({ preventScroll: true });
+  plan.steps.forEach((s, i) => { if (s.phase !== phase) nodes.push(el("h2", {}, phase = s.phase)); nodes.push(view(s, i)); });
+  return nodes;
+}
+function walk(i) {
+  const s = plan.steps[i], last = i === plan.steps.length - 1;
+  const move = done => () => {
+    state.done = state.done.filter(x => x !== s.id).concat(done ? s.id : []); keep();
+    last ? overview() : walk(i + 1);
+  };
+  const bar = el("progress", { max: plan.steps.length, value: i + 1 }); bar.setAttribute("aria-label", "Place in your plan");
+  screen(bar, el("p", { className: "soft", style: "margin-top:10px" }, `Step ${i + 1} of ${plan.steps.length}: ${s.phase}`),
+    el("h1", { style: "margin-top:8px" }, s.title), stepBody(s),
+    el("div", { className: "row" }, btn(last ? "Done" : "Done, next step", move(true)), !last && btn("Skip for now", move(false), true),
+      i > 0 && btn("Previous", () => walk(i - 1), true), btn("See all steps", overview, true)),
+    questionBox());
+  $("trail").replaceChildren(); // Keep the focus on one step. "See all steps" brings the answers back.
+}
+function questionBox() {
+  const input = el("input", { type: "text", maxLength: 500, minLength: 3, required: true, placeholder: "Type your question" });
+  input.setAttribute("aria-label", "Your question");
+  const b = el("button", { className: "btn alt" }, "Ask"), out = el("div", { className: "out" });
+  out.setAttribute("aria-live", "polite");
+  const f = el("form", { className: "row" }, input, b);
+  f.onsubmit = e => { e.preventDefault(); busy(b, out, "Searching…", async () => {
+    const r = await api("/api/ask", { question: input.value, answers: A() });
+    return [el("p", { className: "answer" }, r.answer), r.sources.length && el("ul", { className: "small" }, ...r.sources.map(u => el("li", {}, link(u, u))))].filter(Boolean);
+  }); };
+  return el("section", { className: "ask" }, el("h2", {}, "Stuck on this step?"), el("p", { className: "soft" }, "Ask a question. We search official city, county and state sites for the answer."), f, out);
 }
 
-$("form").onsubmit = e => { e.preventDefault(); show(new FormData(e.target).get("business"), $("place").value).catch(err => alert(err.message)); };
-$("back").onclick = () => { $("plan").hidden = true; $("start").hidden = false; history.replaceState(null, "", location.pathname); scrollTo(0, 0); };
-$("print").onclick = () => { $("steps").querySelectorAll("details").forEach(d => d.open = true); print(); };
-$("ask").onsubmit = e => { e.preventDefault(); busy(e.target.querySelector("button"), $("answer"), "Searching…", async () => {
-  const r = await api("/api/ask", { question: $("question").value, ...now });
-  return [el("p", { className: "answer" }, r.answer), r.sources.length && el("ul", { className: "small" }, ...r.sources.map(u => el("li", {}, link(u, u))))].filter(Boolean);
-}); };
-
-api("/api/options").then(o => {
-  opts = o;
-  $("businesses").append(...o.businesses.map(choice));
-  $("place").append(...o.places.map(p => el("option", { value: p.id }, p.label)));
-  const [b, p] = location.hash.slice(1).split("/");
-  if (o.businesses.some(x => x.id === b) && o.places.some(x => x.id === p)) show(b, p);
-});
+api("/api/options").then(o => { opts = o; next(); }).catch(e => $("view").append(el("p", { className: "warn" }, e.message)));
 </script>
 </body>
 </html>

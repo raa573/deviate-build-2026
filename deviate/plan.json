@@ -170,7 +170,8 @@
         "stickney"
       ],
       "find": "free small business advising center",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "structure",
@@ -223,7 +224,31 @@
         "stickney"
       ],
       "find": "small business attorney LLC formation",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "entity": [
+              "sole"
+            ]
+          },
+          "skip": true
+        },
+        {
+          "when": {
+            "entity": [
+              "llc"
+            ]
+          },
+          "title": "Form your LLC",
+          "why": "An LLC separates your personal money from the business.",
+          "fee": {
+            "label": "$150",
+            "min": 150,
+            "max": 150
+          }
+        }
+      ]
     },
     {
       "id": "dba",
@@ -273,7 +298,17 @@
         "stickney"
       ],
       "find": null,
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "entity": [
+              "llc"
+            ]
+          },
+          "skip": true
+        }
+      ]
     },
     {
       "id": "ein",
@@ -325,7 +360,8 @@
         "stickney"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "tax",
@@ -375,7 +411,8 @@
         "stickney"
       ],
       "find": "small business accountant bookkeeper restaurants",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "cert-chicago",
@@ -423,7 +460,8 @@
         "chicago"
       ],
       "find": "ServSafe Chicago food sanitation manager certification class",
-      "checkable": true
+      "checkable": true,
+      "variants": []
     },
     {
       "id": "cert-suburb",
@@ -471,7 +509,8 @@
         "stickney"
       ],
       "find": "ServSafe food protection manager certification class",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "zoning-chicago",
@@ -517,7 +556,8 @@
         "chicago"
       ],
       "find": "restaurant space commercial real estate broker",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "zoning-suburb",
@@ -565,7 +605,8 @@
         "stickney"
       ],
       "find": "restaurant space commercial real estate broker",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "kitchen",
@@ -614,7 +655,32 @@
         "stickney"
       ],
       "find": "shared commercial kitchen commissary rental",
-      "checkable": false
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "kitchen": [
+              "own"
+            ]
+          },
+          "title": "Find a commercial space",
+          "why": "You need a space that can be licensed as a commercial kitchen.",
+          "tip": "Confirm the zoning allows food production before you sign a lease.",
+          "bring": [
+            "The exact address",
+            "The floor plan and square footage"
+          ],
+          "find": "restaurant space commercial real estate broker",
+          "office": {
+            "name": "Your own commercial space",
+            "address": "",
+            "phone": "",
+            "email": "",
+            "url": ""
+          },
+          "help": []
+        }
+      ]
     },
     {
       "id": "retail-chicago",
@@ -660,7 +726,69 @@
         "chicago"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "size": [
+              "s1"
+            ]
+          },
+          "fee": {
+            "label": "$660 for two years",
+            "min": 660,
+            "max": 660
+          }
+        },
+        {
+          "when": {
+            "size": [
+              "s2"
+            ]
+          },
+          "fee": {
+            "label": "$940 for two years",
+            "min": 940,
+            "max": 940
+          }
+        },
+        {
+          "when": {
+            "size": [
+              "s3"
+            ]
+          },
+          "fee": {
+            "label": "$1,110 for two years",
+            "min": 1110,
+            "max": 1110
+          }
+        },
+        {
+          "when": {
+            "size": [
+              "s4"
+            ]
+          },
+          "fee": {
+            "label": "$1,320 for two years",
+            "min": 1320,
+            "max": 1320
+          }
+        },
+        {
+          "when": {
+            "size": [
+              "s5"
+            ]
+          },
+          "fee": {
+            "label": "$1,650 for two years",
+            "min": 1650,
+            "max": 1650
+          }
+        }
+      ]
     },
     {
       "id": "truck-chicago",
@@ -706,7 +834,37 @@
         "chicago"
       ],
       "find": "food truck builder outfitter",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "cook": [
+              "yes"
+            ]
+          },
+          "title": "Apply for a Mobile Food Preparer license",
+          "why": "This is the license for cooking on the truck.",
+          "fee": {
+            "label": "$1,000",
+            "min": 1000,
+            "max": 1000
+          }
+        },
+        {
+          "when": {
+            "cook": [
+              "no"
+            ]
+          },
+          "title": "Apply for a Mobile Food Dispenser license",
+          "why": "This is the license for selling food that was made and wrapped elsewhere.",
+          "fee": {
+            "label": "$700",
+            "min": 700,
+            "max": 700
+          }
+        }
+      ]
     },
     {
       "id": "truck-kitchen-chicago",
@@ -751,7 +909,8 @@
         "chicago"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": []
     },
     {
       "id": "truck-fire-chicago",
@@ -790,7 +949,29 @@
         "chicago"
       ],
       "find": "food truck fire suppression system installation",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "gas": [
+              "no"
+            ]
+          },
+          "skip": true
+        },
+        {
+          "when": {
+            "gas": [
+              "yes"
+            ]
+          },
+          "fee": {
+            "label": "$100 permit, plus $150 if you have a suppression system",
+            "min": 100,
+            "max": 250
+          }
+        }
+      ]
     },
     {
       "id": "caterer-chicago",
@@ -841,7 +1022,37 @@
         "chicago"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "kitchen": [
+              "shared"
+            ]
+          },
+          "title": "Apply for a Shared Kitchen User license",
+          "why": "Everyone who cooks in a shared kitchen needs this license.",
+          "fee": {
+            "label": "$330 for two years, or $75 for 90 days",
+            "min": 75,
+            "max": 330
+          }
+        },
+        {
+          "when": {
+            "kitchen": [
+              "own"
+            ]
+          },
+          "title": "Apply for a Retail Food Establishment license",
+          "why": "This is the license for running your own commercial kitchen.",
+          "fee": {
+            "label": "$660 to $1,650, by square footage",
+            "min": 660,
+            "max": 1650
+          }
+        }
+      ]
     },
     {
       "id": "packaged-chicago",
@@ -891,7 +1102,37 @@
         "chicago"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "kitchen": [
+              "shared"
+            ]
+          },
+          "title": "Apply for a Shared Kitchen User license",
+          "why": "Ask for the wholesale designation, which lets you sell to stores and restaurants.",
+          "fee": {
+            "label": "$330 for two years",
+            "min": 330,
+            "max": 330
+          }
+        },
+        {
+          "when": {
+            "kitchen": [
+              "own"
+            ]
+          },
+          "title": "Apply for a Wholesale Food Establishment license",
+          "why": "This is the city license for making food in your own facility and selling it to other businesses.",
+          "fee": {
+            "label": "$1,320 for two years",
+            "min": 1320,
+            "max": 1320
+          }
+        }
+      ]
     },
     {
       "id": "state-permit",
@@ -947,7 +1188,37 @@
         "stickney"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "kitchen": [
+              "shared"
+            ]
+          },
+          "fee": {
+            "label": "$550, or $900 for juice, seafood or acidified foods",
+            "min": 550,
+            "max": 900
+          }
+        },
+        {
+          "when": {
+            "kitchen": [
+              "own"
+            ]
+          },
+          "fee": {
+            "label": "$950, or $1,300 for juice, seafood or acidified foods",
+            "min": 950,
+            "max": 1300
+          },
+          "form": {
+            "label": "Processing plant application (PDF)",
+            "url": "https://dph.illinois.gov/content/dam/soi/en/web/idph/forms/topics-services/food-safety/manufactured-food/food-processing-plant-or-food-application.pdf"
+          }
+        }
+      ]
     },
     {
       "id": "cottage-chicago",
@@ -996,7 +1267,8 @@
         "chicago"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "cottage-county",
@@ -1040,7 +1312,8 @@
         "unincorporated"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "cottage-evanston",
@@ -1087,7 +1360,8 @@
         "evanston"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "food-evanston",
@@ -1133,7 +1407,8 @@
         "evanston"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "cottage-skokie",
@@ -1180,7 +1455,8 @@
         "skokie"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "food-skokie",
@@ -1226,7 +1502,8 @@
         "skokie"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "cottage-oakpark",
@@ -1273,7 +1550,8 @@
         "oakpark"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "food-oakpark",
@@ -1319,7 +1597,8 @@
         "oakpark"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "cottage-stickney",
@@ -1366,7 +1645,8 @@
         "stickney"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "food-stickney",
@@ -1412,7 +1692,8 @@
         "stickney"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "food-suburb",
@@ -1457,7 +1738,8 @@
         "suburb"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "plan-review-county",
@@ -1501,7 +1783,8 @@
         "unincorporated"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": []
     },
     {
       "id": "food-county",
@@ -1545,7 +1828,8 @@
         "unincorporated"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": []
     },
     {
       "id": "truck-county",
@@ -1588,7 +1872,8 @@
         "unincorporated"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": []
     },
     {
       "id": "gbl-county",
@@ -1632,7 +1917,8 @@
         "unincorporated"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": true
+      "checkable": true,
+      "variants": []
     },
     {
       "id": "packaged-local",
@@ -1672,7 +1958,8 @@
         "stickney"
       ],
       "find": "restaurant food business license consultant or attorney",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "labels-home",
@@ -1720,7 +2007,8 @@
         "stickney"
       ],
       "find": "food label printing",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "labels-packaged",
@@ -1767,7 +2055,8 @@
         "stickney"
       ],
       "find": "food label design nutrition facts printing",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "inspect-chicago",
@@ -1807,7 +2096,8 @@
         "chicago"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "inspect-truck-chicago",
@@ -1846,7 +2136,8 @@
         "chicago"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "handlers",
@@ -1888,7 +2179,8 @@
         "chicago"
       ],
       "find": "food handler training class",
-      "checkable": false
+      "checkable": false,
+      "variants": []
     },
     {
       "id": "open",
@@ -1936,7 +2228,344 @@
         "stickney"
       ],
       "find": null,
-      "checkable": false
+      "checkable": false,
+      "variants": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "idea",
+      "type": "idea",
+      "short": "Idea",
+      "title": "What food business do you have in mind?",
+      "help": "Say it however you like. Include what you want to sell and what you want out of it."
+    },
+    {
+      "id": "goal",
+      "type": "choice",
+      "short": "Goal",
+      "title": "What should this business do for you?",
+      "help": "This decides how big it needs to be.",
+      "options": [
+        {
+          "id": "replace",
+          "label": "Replace my current salary",
+          "hint": "This becomes my full-time living"
+        },
+        {
+          "id": "side",
+          "label": "Earn extra income",
+          "hint": "I'll keep my job for now"
+        },
+        {
+          "id": "unsure",
+          "label": "I'm not sure yet",
+          "hint": "Skip the income math"
+        }
+      ]
+    },
+    {
+      "id": "income",
+      "type": "money",
+      "short": "Income",
+      "title": "How much do you need it to pay you each year?",
+      "help": "Use the amount before taxes. If you're replacing a salary, remember that you'd also cover your own health insurance and retirement.",
+      "when": {
+        "goal": [
+          "replace",
+          "side"
+        ]
+      }
+    },
+    {
+      "id": "business",
+      "type": "choice",
+      "short": "How you'll sell",
+      "title": "How will customers get your food?",
+      "help": "This is the biggest decision. It sets your licenses, your costs and how fast you can open.",
+      "options": [
+        {
+          "id": "restaurant",
+          "label": "They come to my restaurant or cafe",
+          "hint": "Eat in or pick up"
+        },
+        {
+          "id": "truck",
+          "label": "From my food truck",
+          "hint": "I go where the customers are"
+        },
+        {
+          "id": "caterer",
+          "label": "I cook for their events",
+          "hint": "Catering, private parties, offices"
+        },
+        {
+          "id": "bakery",
+          "label": "They come to my bakery",
+          "hint": "A storefront with a commercial kitchen"
+        },
+        {
+          "id": "cottage",
+          "label": "Straight from my home kitchen",
+          "hint": "Online, pickup, delivery or farmers markets"
+        },
+        {
+          "id": "packaged",
+          "label": "In stores or restaurants",
+          "hint": "I make a packaged product and others sell it"
+        }
+      ]
+    },
+    {
+      "id": "homefood",
+      "type": "choice",
+      "short": "Home kitchen",
+      "title": "Does your food include any of these?",
+      "help": "Illinois bans some foods from home kitchens: meat, poultry, fish or shellfish; cheesecake, custard, cream, pumpkin or sweet potato pie; alcohol or kombucha; sprouts; cut melon; or dairy and eggs outside of baked goods, candy, frosting or dry noodles. This is the short version.",
+      "link": {
+        "label": "Read the full list",
+        "url": "https://extension.illinois.edu/cottage-food/prohibited-foods"
+      },
+      "when": {
+        "business": [
+          "cottage"
+        ]
+      },
+      "options": [
+        {
+          "id": "no",
+          "label": "No, none of these",
+          "hint": ""
+        },
+        {
+          "id": "yes",
+          "label": "Yes, at least one",
+          "hint": ""
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "type": "choice",
+      "short": "Place",
+      "title": "Where will you make the food?",
+      "help": "Each area has its own offices and fees. Unincorporated means the address isn't inside any city or village.",
+      "options": [
+        {
+          "id": "chicago",
+          "label": "City of Chicago",
+          "hint": ""
+        },
+        {
+          "id": "suburb",
+          "label": "A suburb not listed here",
+          "hint": ""
+        },
+        {
+          "id": "evanston",
+          "label": "Evanston",
+          "hint": ""
+        },
+        {
+          "id": "skokie",
+          "label": "Skokie",
+          "hint": ""
+        },
+        {
+          "id": "oakpark",
+          "label": "Oak Park",
+          "hint": ""
+        },
+        {
+          "id": "stickney",
+          "label": "Stickney Township",
+          "hint": ""
+        },
+        {
+          "id": "unincorporated",
+          "label": "Unincorporated Cook County",
+          "hint": ""
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "type": "choice",
+      "short": "Kitchen",
+      "title": "Will you rent a shared kitchen or run your own?",
+      "help": "Sharing costs far less to start. Your own space gives you full control of hours and equipment.",
+      "when": {
+        "business": [
+          "caterer",
+          "packaged"
+        ]
+      },
+      "options": [
+        {
+          "id": "shared",
+          "label": "Rent time in a shared kitchen",
+          "hint": ""
+        },
+        {
+          "id": "own",
+          "label": "Run my own kitchen",
+          "hint": ""
+        },
+        {
+          "id": "unsure",
+          "label": "I'm not sure yet",
+          "hint": "We'll show the full range"
+        }
+      ]
+    },
+    {
+      "id": "cook",
+      "type": "choice",
+      "short": "On the truck",
+      "title": "Will you cook on the truck?",
+      "help": "Cooking on board needs a different license from selling food that was made and wrapped elsewhere.",
+      "when": {
+        "business": [
+          "truck"
+        ],
+        "place": [
+          "chicago"
+        ]
+      },
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, I'll cook on board",
+          "hint": ""
+        },
+        {
+          "id": "no",
+          "label": "No, everything comes pre-wrapped",
+          "hint": ""
+        },
+        {
+          "id": "unsure",
+          "label": "I'm not sure yet",
+          "hint": "We'll show the full range"
+        }
+      ]
+    },
+    {
+      "id": "gas",
+      "type": "choice",
+      "short": "Truck equipment",
+      "title": "Will the truck have a generator, gas or a fire suppression system?",
+      "help": "Any of these, or a type II exhaust hood, means you need a Fire Safety Permit.",
+      "when": {
+        "business": [
+          "truck"
+        ],
+        "place": [
+          "chicago"
+        ]
+      },
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, at least one",
+          "hint": ""
+        },
+        {
+          "id": "no",
+          "label": "No, none of them",
+          "hint": ""
+        },
+        {
+          "id": "unsure",
+          "label": "I'm not sure yet",
+          "hint": "We'll show the full range"
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "type": "choice",
+      "short": "Size",
+      "title": "How big is the space?",
+      "help": "Chicago sets this license fee by square footage.",
+      "when": {
+        "business": [
+          "restaurant",
+          "bakery"
+        ],
+        "place": [
+          "chicago"
+        ]
+      },
+      "options": [
+        {
+          "id": "s1",
+          "label": "Up to 1,000 sq ft",
+          "hint": "A small counter or takeout spot"
+        },
+        {
+          "id": "s2",
+          "label": "1,001 to 2,500 sq ft",
+          "hint": ""
+        },
+        {
+          "id": "s3",
+          "label": "2,501 to 4,500 sq ft",
+          "hint": ""
+        },
+        {
+          "id": "s4",
+          "label": "4,501 to 10,000 sq ft",
+          "hint": ""
+        },
+        {
+          "id": "s5",
+          "label": "Over 10,000 sq ft",
+          "hint": ""
+        },
+        {
+          "id": "unsure",
+          "label": "I'm not sure yet",
+          "hint": "We'll show the full range"
+        }
+      ]
+    },
+    {
+      "id": "entity",
+      "type": "choice",
+      "short": "Structure",
+      "title": "How do you want to set up the business?",
+      "help": "An LLC separates your personal money from the business. A sole proprietorship is simpler, but you are personally responsible for its debts.",
+      "options": [
+        {
+          "id": "llc",
+          "label": "Form an LLC",
+          "hint": "$150 state filing"
+        },
+        {
+          "id": "sole",
+          "label": "Operate as a sole proprietor",
+          "hint": "No state filing"
+        },
+        {
+          "id": "unsure",
+          "label": "I'm not sure yet",
+          "hint": "A free advisor can help you choose"
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "type": "numbers",
+      "short": "Numbers",
+      "title": "Let's see what it takes to pay you that",
+      "help": "Rough guesses are fine. You can change them at any time.",
+      "when": {
+        "goal": [
+          "replace",
+          "side"
+        ]
+      }
     }
   ]
 }
