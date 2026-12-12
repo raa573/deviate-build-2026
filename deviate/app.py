@@ -9,6 +9,7 @@ live work on top of it: re-check a fee, find local providers, and answer questio
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -53,7 +54,9 @@ _fee_cache: dict[str, tuple[float, dict]] = {}
 
 
 def limit(request: Request, cost: int = 1) -> None:
-    hits = _hits[request.client.host if request.client else "unknown"]
+    # Vercel sets this header itself, so visitors can't fake it there. Elsewhere, ignore it.
+    visitor = request.headers.get("x-forwarded-for") if os.getenv("VERCEL") else None
+    hits = _hits[visitor or (request.client.host if request.client else "unknown")]
     now = time.time()
     while hits and hits[0] < now - WINDOW:
         hits.popleft()

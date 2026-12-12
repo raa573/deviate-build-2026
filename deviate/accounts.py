@@ -61,7 +61,7 @@ def remember(request: Request, response: Response, payload: dict) -> None:
     for name in ("access", "refresh"):
         response.set_cookie(
             name, payload[f"{name}_token"], max_age=HOUR, httponly=True, samesite="lax",
-            secure=request.url.scheme == "https",
+            secure=bool(os.getenv("VERCEL")) or request.url.scheme == "https",
         )
 
 

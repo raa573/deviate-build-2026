@@ -77,3 +77,16 @@ def test_market_uses_food_scout_without_licenses(web, monkeypatch):
     r = web.post("/api/market", json={"business": "truck", "place": "chicago", "area": "Pilsen"}).json()
     assert r["actions"] == "do this" and len(r["sections"]) == 4
     assert not any("icense" in s["title"] for s in r["sections"])
+
+
+def test_hosted_site_secures_cookies_and_limits_each_visitor(web, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setattr(auth, "login", lambda email, password: SESSION)
+    r = web.post("/api/login", json={"email": "a@example.com", "password": "secret1"})
+    assert all("Secure" in c for c in r.headers.get_list("set-cookie"))
+    monkeypatch.setattr(scout, "build_section", lambda s: {**s, "text": "ok", "sources": [{"url": "u"}]})
+    monkeypatch.setattr(scout, "build_actions", lambda *a: "do this")
+    body = {"business": "truck", "place": "chicago", "area": "Pilsen"}
+    codes = [web.post("/api/market", json=body, headers={"x-forwarded-for": "1.1.1.1"}).status_code for _ in range(7)]
+    assert codes == [200] * 6 + [429]
+    assert web.post("/api/market", json=body, headers={"x-forwarded-for": "2.2.2.2"}).status_code == 200
