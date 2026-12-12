@@ -31,6 +31,17 @@ FOOD_TYPE = {
 # Our plan steps, matched to the steps providers are listed under.
 PROVIDER_STEP = {
     "advisor": "funding",
+    "legal": "legal",
+    "insurance": "insurance",
+    "budget": "accounting",
+    "funding": "funding",
+    "site-shortlist": "real estate",
+    "lease": "legal",
+    "extras": "legal",
+    "buildout-chicago": "equipment",
+    "buildout-local": "equipment",
+    "hire": "accounting",
+    "allergen": "food safety training",
     "structure": "legal",
     "tax": "accounting",
     "cert-chicago": "food safety training",
@@ -127,6 +138,15 @@ def forget(response: Response) -> None:
     response.delete_cookie("refresh")
 
 
+# Supabase error codes a visitor can understand or act on. Anything else gets a general message.
+SIGNUP_ERRORS = {
+    "over_email_send_rate_limit": "We can't send any more confirmation emails right now. Please try again in an hour. You can keep using your plan without an account.",
+    "email_address_not_authorized": "We can't send a confirmation email to that address yet. You can keep using your plan without an account.",
+    "email_address_invalid": "That email address doesn't look right. Check it and try again.",
+    "weak_password": "Please choose a stronger password.",
+}
+
+
 class Login(BaseModel):
     email: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=6, max_length=200)
@@ -155,8 +175,9 @@ def signup(body: Signup, request: Request, response: Response) -> dict:
     try:
         payload = auth.signup(body.email, body.password, body.business_name)
     except Exception as exc:
-        log.warning("signup failed: %s", type(exc).__name__)
-        raise HTTPException(400, "We couldn't create that account. Check your details, or sign in if you already have one.")
+        code = getattr(exc, "code", None)
+        log.warning("signup failed: %s %s", type(exc).__name__, code)
+        raise HTTPException(400, SIGNUP_ERRORS.get(code, "We couldn't create that account. Check your details, or sign in if you already have one."))
     if payload["needs_confirmation"]:
         return {"email": body.email, "confirm": True}
     remember(request, response, payload)

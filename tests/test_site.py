@@ -162,3 +162,15 @@ def test_signin_limit_is_separate_from_live_lookups(web, monkeypatch):
     monkeypatch.setattr(scout, "build_actions", lambda *a: "do this")
     body = {"business": "truck", "place": "chicago", "area": "Pilsen"}
     assert web.post("/api/market", json=body, headers=headers).status_code == 200
+
+
+def test_signup_explains_the_email_limit(web, monkeypatch):
+    def fail(email, password, name):
+        error = RuntimeError("internal detail")
+        error.code = "over_email_send_rate_limit"
+        raise error
+
+    monkeypatch.setattr(auth, "signup", fail)
+    body = {"email": "a@example.com", "password": "secret1", "business_name": "Tacos"}
+    r = web.post("/api/signup", json=body)
+    assert r.status_code == 400 and "confirmation emails" in r.text and "internal" not in r.text

@@ -176,7 +176,7 @@ ul.plain span { color:var(--soft); }
 /* ---- Phones and small tablets: the rail becomes a band across the top. ---- */
 @media (max-width:899px) {
   body { display:block; }
-  .rail { position:static; height:auto; padding:18px 20px 20px; gap:18px; }
+  .rail { position:relative; height:auto; padding:18px 20px 20px; gap:18px; }
   .brand { font-size:26px; } .mark { width:34px; height:31px; }
   .deco, body:not([data-screen=start]):not([data-screen=about]) .deco { top:-46px; bottom:auto; right:-40px; width:190px; }
   body[data-screen=start] .rail { padding-bottom:30px; gap:44px; }

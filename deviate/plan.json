@@ -317,6 +317,94 @@
       "variants": []
     },
     {
+      "id": "legal",
+      "phase": "Plan",
+      "title": "Get free legal help before you sign anything",
+      "why": "A lease or contract can lock you in for years. Law school clinics help small businesses for free or at a low cost.",
+      "office": {
+        "name": "Loyola University Chicago, Business Law Clinic",
+        "address": "25 E. Pearson St., Suite 1005, Chicago 60611",
+        "phone": "312-915-7314",
+        "email": "businesslaw@luc.edu",
+        "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+      },
+      "fee": {
+        "label": "Low cost, or free in some cases",
+        "min": null,
+        "max": null
+      },
+      "form": {
+        "label": "Clinic contact details",
+        "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+      },
+      "bring": [
+        "Any lease or contract you have been offered"
+      ],
+      "tip": "This step is optional. Clinics choose which businesses they can take, so call early.",
+      "help": [],
+      "sources": [
+        {
+          "label": "Illinois Attorney General, university legal services",
+          "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "truck",
+        "caterer",
+        "bakery",
+        "cottage",
+        "packaged"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney",
+        "unincorporated"
+      ],
+      "find": "small business attorney for leases and contracts",
+      "checkable": false,
+      "variants": [
+        {
+          "when": {
+            "place": [
+              "chicago"
+            ]
+          },
+          "office": {
+            "name": "Institute for Justice Clinic on Entrepreneurship",
+            "address": "6020 S. University Ave., Chicago 60637",
+            "phone": "773-834-3129",
+            "email": "",
+            "url": "https://ij.org/ij-clinic-on-entrepreneurship/"
+          },
+          "fee": {
+            "label": "Free if you qualify",
+            "min": 0,
+            "max": 0
+          },
+          "form": {
+            "label": "Ask for help",
+            "url": "https://ij.org/ij-clinic-on-entrepreneurship/contact/"
+          },
+          "tip": "This step is optional. The clinic helps low-income entrepreneurs in Chicago. If you don't qualify, try Loyola's Business Law Clinic at 312-915-7314.",
+          "sources": [
+            {
+              "label": "Institute for Justice Clinic",
+              "url": "https://ij.org/ij-clinic-on-entrepreneurship/"
+            },
+            {
+              "label": "Illinois Attorney General, university legal services",
+              "url": "https://illinoisattorneygeneral.gov/Page-Attachments/UniversityProvidedLegalServicesinChicago.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "structure",
       "phase": "Set up the business",
       "title": "Choose a business structure",
@@ -790,6 +878,52 @@
       "variants": []
     },
     {
+      "id": "allergen",
+      "phase": "Get trained",
+      "title": "Take allergen awareness training",
+      "why": "Illinois requires it for certified food managers at restaurants rated high risk, called Category I or Risk 1. Finish within 30 days of starting, then repeat it every 3 years.",
+      "office": {
+        "name": "Accredited training providers",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://dph.illinois.gov/topics-services/food-safety/food-allergies/food-allergen-awareness-training-faq.html"
+      },
+      "fee": {
+        "label": "Set by the training provider",
+        "min": null,
+        "max": null
+      },
+      "form": {
+        "label": "Who needs it and where to find a course",
+        "url": "https://dph.illinois.gov/topics-services/food-safety/food-allergies/food-allergen-awareness-training-faq.html"
+      },
+      "bring": [],
+      "tip": "Your health department sets your risk level. Keep the certificate at the restaurant for inspectors.",
+      "help": [],
+      "sources": [
+        {
+          "label": "Illinois Department of Public Health",
+          "url": "https://dph.illinois.gov/topics-services/food-safety/food-allergies/food-allergen-awareness-training-faq.html"
+        }
+      ],
+      "businesses": [
+        "restaurant"
+      ],
+      "places": [
+        "chicago",
+        "suburb",
+        "evanston",
+        "skokie",
+        "oakpark",
+        "stickney",
+        "unincorporated"
+      ],
+      "find": "food allergen awareness training ANSI accredited course",
+      "checkable": false,
+      "variants": []
+    },
+    {
       "id": "site-shortlist",
       "phase": "Find your kitchen",
       "title": "Shortlist addresses worth a visit",
@@ -860,15 +994,15 @@
             "email": "",
             "url": "https://www.chicago.gov/city/en/depts/bacp/sbc.html"
           },
-          "tip": "Look up each address on the city zoning map before you visit. Food businesses generally need a business or commercial district. If you plan to serve alcohol, also check the liquor moratorium lookup, because some blocks do not allow new liquor licenses.",
+          "tip": "Look up each address on the city zoning map before you visit. Food businesses generally need a business or commercial district. If you plan to serve alcohol, also check the city's liquor restrictions, because some blocks do not allow new liquor licenses.",
           "sources": [
             {
               "label": "Chicago zoning map",
               "url": "https://gisapps.chicago.gov/ZoningMapWeb/"
             },
             {
-              "label": "City of Chicago: liquor moratorium and dry area lookup",
-              "url": "https://www.chicago.gov/city/en/depts/bacp/provdrs/bus/svcs/liquor_moratoriumvotedryarealook-up.html"
+              "label": "City of Chicago: liquor license restrictions and dry areas",
+              "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/liquor_license_restrictionsandspecialregulations.html"
             },
             {
               "label": "SBA: pick your business location",
@@ -1169,7 +1303,7 @@
         },
         {
           "label": "Chicago retail food license readiness checklist",
-          "url": "https://Chicago.gov/content/dam/city/depts/cdph/FoodProtection/RETAIL_FOOD_LICENSE_READINESS_CHECKLIST_102522.pdf"
+          "url": "https://www.chicago.gov/content/dam/city/depts/cdph/FoodProtection/2026/retail-food-license-readiness-checklist.ax.jm.em.pdf"
         }
       ],
       "businesses": [
@@ -2376,6 +2510,84 @@
       "variants": []
     },
     {
+      "id": "occupancy-county",
+      "phase": "Get licensed",
+      "title": "Get your county occupancy certificate",
+      "why": "In unincorporated Cook County, you can't move into a building or change how it's used until the county issues this certificate.",
+      "office": {
+        "name": "Cook County Department of Building and Zoning",
+        "address": "",
+        "phone": "",
+        "email": "",
+        "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+      },
+      "fee": {
+        "label": "$250",
+        "min": 250,
+        "max": 250
+      },
+      "form": {
+        "label": "Business occupancy application",
+        "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+      },
+      "bring": [
+        "Completed application",
+        "$250, payable to Cook County Collector"
+      ],
+      "tip": "",
+      "help": [],
+      "sources": [
+        {
+          "label": "Cook County Building and Zoning",
+          "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+        }
+      ],
+      "businesses": [
+        "restaurant",
+        "bakery",
+        "caterer",
+        "packaged",
+        "cottage"
+      ],
+      "places": [
+        "unincorporated"
+      ],
+      "find": null,
+      "checkable": true,
+      "variants": [
+        {
+          "when": {
+            "kitchen": [
+              "shared"
+            ]
+          },
+          "skip": true
+        },
+        {
+          "when": {
+            "business": [
+              "cottage"
+            ]
+          },
+          "title": "Tell the county about your home business",
+          "why": "The county asks homeowners for a signed statement, called an affidavit, before they run a business from home.",
+          "fee": {
+            "label": "No fee listed",
+            "min": null,
+            "max": null
+          },
+          "form": {
+            "label": "Home business affidavit",
+            "url": "https://www.cookcountyil.gov/service/building-and-zoning-business-occupancy"
+          },
+          "bring": [
+            "Completed affidavit"
+          ],
+          "checkable": false
+        }
+      ]
+    },
+    {
       "id": "food-county",
       "phase": "Get licensed",
       "title": "Apply for a county retail food license",
@@ -2622,8 +2834,8 @@
           "tip": "Some Chicago blocks are under a liquor moratorium or voted dry. Look up your address before you sign the lease.",
           "sources": [
             {
-              "label": "City of Chicago: liquor moratorium and dry area lookup",
-              "url": "https://www.chicago.gov/city/en/depts/bacp/provdrs/bus/svcs/liquor_moratoriumvotedryarealook-up.html"
+              "label": "City of Chicago: liquor license restrictions and dry areas",
+              "url": "https://www.chicago.gov/city/en/depts/bacp/supp_info/liquor_license_restrictionsandspecialregulations.html"
             },
             {
               "label": "Illinois Liquor Control Commission",
@@ -2752,12 +2964,16 @@
         "url": "mailto:food@cityofchicago.org"
       },
       "bring": [],
-      "tip": "Request it after you pay for the license.",
+      "tip": "Request it after you pay for the license. Once you are open, each priority violation costs $525 and each priority foundation violation costs $275.",
       "help": [],
       "sources": [
         {
           "label": "City of Chicago",
           "url": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html"
+        },
+        {
+          "label": "City notice of 2026 fines",
+          "url": "https://www.chicago.gov/content/dam/city/depts/cdph/FoodProtection/2026/Notice-of-Increased-Food-Safety-Violation-Fines-01.05.2026.ax.jm.pdf"
         }
       ],
       "businesses": [
@@ -2892,12 +3108,12 @@
       ],
       "sources": [
         {
-          "label": "SBA: get business insurance",
+          "label": "U.S. Small Business Administration",
           "url": "https://www.sba.gov/business-guide/launch-your-business/get-business-insurance"
         },
         {
           "label": "Illinois Workers' Compensation Commission",
-          "url": "https://iwcc.illinois.gov"
+          "url": "https://iwcc.illinois.gov/about/insurance.html"
         }
       ],
       "businesses": [
@@ -2919,7 +3135,38 @@
       ],
       "find": "food business insurance agent",
       "checkable": false,
-      "variants": []
+      "variants": [
+        {
+          "when": {
+            "business": [
+              "truck"
+            ],
+            "place": [
+              "chicago"
+            ],
+            "gas": [
+              "yes",
+              "unsure"
+            ]
+          },
+          "why": "Chicago requires trucks that use propane or natural gas to carry general liability and commercial auto insurance of at least $350,000 per occurrence each. If you hire anyone, Illinois also requires workers' compensation insurance.",
+          "tip": "The general liability policy must name the City of Chicago as an additional insured. Keep proof of insurance in the truck.",
+          "sources": [
+            {
+              "label": "Municipal Code of Chicago",
+              "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2610833"
+            },
+            {
+              "label": "Illinois Workers' Compensation Commission",
+              "url": "https://iwcc.illinois.gov/about/insurance.html"
+            },
+            {
+              "label": "U.S. Small Business Administration",
+              "url": "https://www.sba.gov/business-guide/launch-your-business/get-business-insurance"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hire",
