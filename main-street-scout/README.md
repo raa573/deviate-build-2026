@@ -26,8 +26,9 @@ The brief downloads as a Markdown file (plain text with simple formatting that o
 1. The owner fills in the form.
 2. For each of the five research sections, the engine runs two or three targeted web searches through Tavily, a search service built for AI tools. Searches for programs and rules favor official government sites (chicago.gov, cookcountyil.gov, cookcountypublichealth.org, illinois.gov, sba.gov).
 3. Claude (model `claude-sonnet-5-5`) writes each section using only the search results it was given, and cites a link after every claim. It is told to leave out anything the sources do not support.
-4. The five sections run at the same time. A final Claude call turns them into three actions for this week.
-5. If one section fails, the rest of the brief still appears, with a short notice in the failed section.
+4. The license section starts from Deviate's checked fees in `deviate/plan.json`, each read from an official page. When a web source gives a different fee, the checked one is used. Government fees that appear only on unofficial sites are left out.
+5. The five sections run at the same time. A final Claude call turns them into three actions for this week.
+6. If one section fails, the rest of the brief still appears, with a short notice in the failed section.
 
 ## Files
 
@@ -37,7 +38,7 @@ The brief downloads as a Markdown file (plain text with simple formatting that o
 | `app.py` | The quick local page for demos, built with Streamlit (a Python tool that turns a script into a web page) |
 | `web/index.html` | A plain web page version of the form and the brief, for putting Food Scout online |
 | `web/api/brief.py` | A small program that runs on the web host: it takes the five form answers and sends back the finished brief |
-| `web/deploy.sh` | Copies the engine next to that program and publishes the web version to Vercel (a free web hosting service) |
+| `web/deploy.sh` | Copies the engine and the checked fees next to that program and publishes the web version to Vercel (a free web hosting service) |
 | `requirements.txt` | The Python packages the local page needs |
 | `.env.example` | A blank copy of the private settings file, showing which keys are expected |
 | `CLAUDE.md` | Instructions for each teammate's coding agent: the rules to follow, how to run the app, and how to work from a board task |

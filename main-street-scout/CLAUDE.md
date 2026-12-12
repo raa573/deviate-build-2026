@@ -29,7 +29,7 @@ The brief has five sections built at the same time (local market, finding custom
 
 ## Files
 
-- `scout.py`: the engine. `FOOD_TYPES` holds the business types and their license searches; `sections_for` defines each section's searches and writing instruction; `build_brief` runs them.
+- `scout.py`: the engine. `FOOD_TYPES` holds the business types and their license searches; `sections_for` defines each section's searches and writing instruction; `build_brief` runs them. `checked_facts` adds the checked fees from `../deviate/plan.json` to the license section. Fix a wrong fee there, not in a prompt.
 - `app.py`: the Streamlit web page (form, progress messages, brief, download button).
 - `web/`: the online version. `index.html` is the page, `api/brief.py` takes the form answers and returns the brief, and `deploy.sh` copies `scout.py` in and publishes to Vercel.
 - `requirements.txt`: the Python packages for the local page.
