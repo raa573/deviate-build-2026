@@ -2531,6 +2531,13 @@
       ]
     },
     {
+      "id": "market",
+      "type": "market",
+      "short": "Market",
+      "title": "Is there room for you in the market?",
+      "help": "Food Scout searches the web for nearby competitors, customers, kitchens and funding. It takes about 20 seconds."
+    },
+    {
       "id": "entity",
       "type": "choice",
       "short": "Structure",

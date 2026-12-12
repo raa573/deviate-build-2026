@@ -1,0 +1,79 @@
+"""The combined site, with Supabase, Claude and Tavily replaced by fakes."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+import auth
+import profiles
+import scout
+from deviate import app as site
+
+SESSION = {"user_id": "u1", "email": "a@example.com", "access_token": "A", "refresh_token": "R"}
+
+
+@pytest.fixture
+def web(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "key")
+    site._hits.clear()
+    return TestClient(site.app)
+
+
+@pytest.fixture
+def signed_in(web, monkeypatch):
+    monkeypatch.setattr(auth, "login", lambda email, password: SESSION)
+    monkeypatch.setattr(auth, "current_user", lambda token: {"user_id": "u1", "email": "a@example.com"})
+    assert web.post("/api/login", json={"email": "a@example.com", "password": "secret1"}).status_code == 200
+    return web
+
+
+def test_site_works_without_supabase(monkeypatch):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    web = TestClient(site.app)
+    assert web.get("/api/options").json()["accounts"] is False
+    assert web.get("/api/me").json() == {"email": None, "profile": None}
+    assert web.post("/api/login", json={"email": "a@example.com", "password": "secret1"}).status_code == 503
+
+
+def test_login_keeps_tokens_out_of_the_page(web, monkeypatch):
+    monkeypatch.setattr(auth, "login", lambda email, password: SESSION)
+    r = web.post("/api/login", json={"email": "a@example.com", "password": "secret1"})
+    assert r.json() == {"email": "a@example.com"}
+    assert all("HttpOnly" in c for c in r.headers.get_list("set-cookie"))
+
+
+def test_failed_login_gives_no_detail(web, monkeypatch):
+    def fail(email, password):
+        raise RuntimeError("internal detail")
+
+    monkeypatch.setattr(auth, "login", fail)
+    r = web.post("/api/login", json={"email": "a@example.com", "password": "secret1"})
+    assert r.status_code == 400 and "internal" not in r.text
+
+
+def test_profile_needs_sign_in_then_round_trips(web, monkeypatch, request):
+    body = {"name": "La Esquina", "business": "truck", "place": "chicago", "area": "Pilsen"}
+    assert web.post("/api/profile", json=body).status_code == 401
+    signed_in = request.getfixturevalue("signed_in")
+    saved = {}
+    monkeypatch.setattr(profiles, "save_profile", lambda a, r, **fields: saved.update(fields))
+    assert signed_in.post("/api/profile", json=body).status_code == 200
+    assert saved["food_type"] in profiles.FOOD_TYPES and saved["area_kind"] in profiles.AREA_KINDS
+    monkeypatch.setattr(profiles, "get_profile", lambda a, r: saved)
+    assert signed_in.get("/api/me").json()["profile"] == body
+
+
+def test_listed_providers_come_first_and_show_sponsored(signed_in, monkeypatch):
+    rows = [{"name": n, "step": "kitchen", "website": "https://x.example", "sponsored": n == "B"} for n in "ABC"]
+    monkeypatch.setattr(profiles, "_load_providers", lambda a, r: rows)
+    monkeypatch.setattr(profiles, "explain", lambda profile, found: found)
+    r = signed_in.post("/api/providers", json={"step_id": "kitchen", "business": "truck", "area": "Pilsen"}).json()
+    assert [(p["name"], p["sponsored"]) for p in r["listed"]] == [("B", True), ("A", False), ("C", False)]
+
+
+def test_market_uses_food_scout_without_licenses(web, monkeypatch):
+    monkeypatch.setattr(scout, "build_section", lambda s: {**s, "text": "ok", "sources": [{"url": "u"}]})
+    monkeypatch.setattr(scout, "build_actions", lambda *a: "do this")
+    r = web.post("/api/market", json={"business": "truck", "place": "chicago", "area": "Pilsen"}).json()
+    assert r["actions"] == "do this" and len(r["sections"]) == 4
+    assert not any("icense" in s["title"] for s in r["sections"])
