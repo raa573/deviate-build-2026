@@ -42,19 +42,20 @@ def summarize(events: list[dict], intros: list[dict]) -> dict:
     of = lambda kind: [e for e in events if e["kind"] == kind]  # noqa: E731
     # Each founder counts once per provider, so reloading a page or clicking twice cannot pad a number.
     seen: dict[str, dict] = defaultdict(lambda: {"shown": set(), "clicks": set(), "intros": 0, "sponsored": False})
-    for n, e in enumerate(events):
+    for e in events:
         if e["kind"] in ("shown", "click") and e.get("provider"):
             row = seen[clean(e["provider"])]
-            row["shown" if e["kind"] == "shown" else "clicks"].add(e.get("visitor") or n)
+            row["shown" if e["kind"] == "shown" else "clicks"].add(e.get("visitor") or "")  # Events with no browser id count as one founder in total.
             row["sponsored"] = row["sponsored"] or bool(e.get("sponsored"))
-    for r in intros:
-        seen[clean(r["provider"])]["intros"] += 1
+    asked = {((r.get("email") or "").strip().lower(), clean(r["provider"])) for r in intros}  # One per person per provider.
+    for _, name in asked:
+        seen[name]["intros"] += 1
     providers = {k: {**v, "shown": len(v["shown"]), "clicks": len(v["clicks"])} for k, v in seen.items()}
     return {
         "visitors": people(of("visit")),
         "planners": people(of("plan")),
         "searchers": people(of("search")),
-        "intros": len(intros),
+        "intros": len(asked),
         "by_business": Counter(e["business"] for e in {e["visitor"]: e for e in of("plan")}.values() if e.get("business")),
         "by_step": Counter(e["step_id"] for e in of("search") if e.get("step_id")),
         "by_area": Counter(clean(e["area"]).title() for e in of("search") if e.get("area")),

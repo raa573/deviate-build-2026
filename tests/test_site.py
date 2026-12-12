@@ -319,4 +319,7 @@ def test_report_counts_each_founder_once():
     assert s["by_business"] == {"truck": 1} and s["by_area"] == {"Pilsen": 1}
     assert s["providers"]["Pilsen Kitchen"] == {"shown": 1, "clicks": 1, "intros": 1, "sponsored": False}
     again = events + [{"kind": "click", "visitor": "a", "provider": "Pilsen Kitchen"}] * 50
-    assert report.summarize(again, [])["providers"]["Pilsen Kitchen"]["clicks"] == 1
+    again += [{"kind": "click", "visitor": "", "provider": "Pilsen Kitchen"}] * 50
+    twice = [{"provider": "Pilsen Kitchen", "email": "Ana@example.com"}, {"provider": "Pilsen Kitchen", "email": "ana@example.com"}]
+    s = report.summarize(again, twice)
+    assert s["providers"]["Pilsen Kitchen"]["clicks"] == 2 and s["providers"]["Pilsen Kitchen"]["intros"] == 1 and s["intros"] == 1
