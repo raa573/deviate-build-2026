@@ -38,7 +38,9 @@ The brief downloads as a Markdown file (plain text with simple formatting that o
 | `app.py` | The quick local page for demos, built with Streamlit (a Python tool that turns a script into a web page) |
 | `web/index.html` | A plain web page version of the form and the brief, for putting Food Scout online |
 | `web/api/brief.py` | A small program that runs on the web host: it takes the five form answers and sends back the finished brief |
-| `web/deploy.sh` | Copies the engine and the checked fees next to that program and publishes the web version to Vercel (a free web hosting service) |
+| `web/api/_path.py` | The 21-step restaurant launch path and the local helpers (people and offices) for each step. Edit facts here; the page and Ask Deviate both read it. Set a helper's `checked` date only after confirming it against a public source |
+| `web/api/ask.py` | Ask Deviate: answers questions with Claude (`claude-sonnet-5-5`) using only the launch path library plus a live search of official sites, links every claim, and ends with the local person to call next. `GET /api/ask` returns the path for the page |
+| `web/deploy.sh` | Copies the engine, the checked fees and the About page next to that program and publishes the web version to Vercel (a free web hosting service) |
 | `requirements.txt` | The Python packages the local page needs |
 | `.env.example` | A blank copy of the private settings file, showing which keys are expected |
 | `CLAUDE.md` | Instructions for each teammate's coding agent: the rules to follow, how to run the app, and how to work from a board task |

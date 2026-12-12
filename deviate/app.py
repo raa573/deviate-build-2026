@@ -20,6 +20,7 @@ from anthropic import Anthropic
 from dotenv import find_dotenv, load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from tavily import TavilyClient
 
@@ -127,6 +128,16 @@ def failed(request: Request, exc: Exception) -> JSONResponse:
 @app.get("/")
 def home() -> FileResponse:
     return FileResponse(HERE / "static" / "index.html")
+
+
+@app.get("/about")
+def about() -> FileResponse:
+    """Why we built Deviate, what it helps people do, and the team."""
+    return FileResponse(HERE / "static" / "about.html")
+
+
+# Team photos and other files the pages load. A photo at static/team/<id>.jpg shows on the About page.
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
 @app.get("/api/options")

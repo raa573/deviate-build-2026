@@ -1,5 +1,7 @@
 {
+  "cleanUrls": true,
   "functions": {
-    "api/brief.py": { "maxDuration": 60 }
+    "api/brief.py": { "maxDuration": 60 },
+    "api/ask.py": { "maxDuration": 30 }
   }
 }

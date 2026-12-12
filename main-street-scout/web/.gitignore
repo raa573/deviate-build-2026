@@ -1,4 +1,6 @@
 .vercel
 api/_scout.py
 api/_plan.json
+about.html
+static/
 __pycache__/
