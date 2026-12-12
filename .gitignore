@@ -5,3 +5,9 @@ __pycache__/
 .ipynb_checkpoints/
 .tavily/
 .DS_Store
+
+# Team board relay: working files rebuilt on every run
+team-board/relay/board/
+team-board/relay/state.json
+team-board/relay/updates.json
+team-board/relay/relay.log

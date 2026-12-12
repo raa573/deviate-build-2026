@@ -53,6 +53,59 @@
   details { margin-top: 10px; font-size: 14px; color: var(--muted); }
   details summary { cursor: pointer; }
   .foot { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  /* Launch path */
+  #path { margin-top: 48px; }
+  #path h2 { font-size: 30px; margin: 0 0 6px; }
+  .pbar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 14px 0 6px; }
+  .pbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .toggle button { border-radius: 0; background: #fff; color: var(--ink); padding: 8px 14px; font-weight: 500; }
+  .toggle button.on { background: var(--accent); color: #fff; }
+  .phase { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 26px 0 8px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+  .step.done { opacity: .62; }
+  .step > summary { list-style: none; display: flex; gap: 12px; align-items: center; padding: 14px 18px; cursor: pointer; font-weight: 600; color: var(--ink); font-size: 16px; }
+  .step > summary::-webkit-details-marker { display: none; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); display: grid; place-items: center; font-size: 14px; }
+  .step.done .num { background: #dcfce7; color: #166534; }
+  .meta { margin-left: auto; font-weight: 400; color: var(--muted); font-size: 13px; text-align: right; }
+  .sbody { padding: 0 18px 18px 60px; color: var(--ink); font-size: 15px; }
+  .sbody h4 { margin: 14px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .sbody ul { margin: 4px 0; padding-left: 20px; }
+  .here { background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  .watch { background: #fef3c7; border-radius: 10px; padding: 8px 12px; margin-top: 12px; }
+  .helpers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 600px) { .helpers { grid-template-columns: 1fr; } .sbody { padding-left: 18px; } .meta { display: none; } }
+  .helper { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .helper b { display: block; }
+  .helper .tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; margin-top: 6px; }
+  .tag.ok { background: #dcfce7; color: #166534; }
+  .tag.tbd { background: #f1f5f9; color: #475569; }
+  .tag.spon { background: #fef3c7; color: #92400e; }
+  .srow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .srow label { font-weight: 500; font-size: 14px; display: flex; gap: 6px; align-items: center; margin: 0; cursor: pointer; }
+  .sbody a, .chat a { color: var(--accent-dark); }
+  /* Ask Deviate */
+  #ask-open { position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 999px; padding: 14px 20px; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 20; }
+  #ask { position: fixed; right: 20px; bottom: 20px; width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100vh - 40px)); background: var(--card);
+    border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.2); display: none; flex-direction: column; z-index: 30; }
+  #ask.open { display: flex; }
+  .ahead { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+  .ahead b { font-size: 16px; }
+  .ahead small { display: block; color: var(--muted); font-size: 12px; }
+  .ahead button { margin-left: auto; background: none; padding: 4px 8px; font-size: 20px; color: var(--muted); }
+  .chat { flex: 1; overflow-y: auto; padding: 14px 16px; font-size: 15px; }
+  .msg { margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; }
+  .msg.me { background: var(--accent-soft); margin-left: 40px; }
+  .msg.bot { background: #f7f5f1; margin-right: 12px; }
+  .msg p { margin: 0 0 8px; } .msg p:last-child { margin: 0; } .msg ul { margin: 4px 0 8px; padding-left: 20px; }
+  .ctx { font-size: 12px; color: var(--muted); padding: 0 16px 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px; }
+  .chips button { background: var(--accent-soft); color: var(--accent-dark); font-weight: 500; font-size: 13px; padding: 6px 10px; border-radius: 99px; }
+  .abox { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .abox textarea { flex: 1; resize: none; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; height: 44px; }
+  .abox button { background: var(--accent); color: #fff; padding: 0 16px; }
+  .abox button:disabled { opacity: .6; }
 </style>
 </head>
 <body>
@@ -112,7 +165,43 @@
     <button type="button" class="secondary" id="download">Download brief</button>
     <p class="foot">Built from public web sources found by live search. Verify before acting; not legal or financial advice.</p>
   </section>
+
+  <section id="path">
+    <div class="brand">Your launch path</div>
+    <h2>Opening a restaurant or cafe: 21 steps, in order</h2>
+    <p class="lede" style="margin-bottom:4px">Each step says why it comes now, what to do, what it costs, the common mistake,
+      and a local person to call. Check steps off as you go; your progress stays on this device.</p>
+    <div class="toggle" role="group" aria-label="Location">
+      <button type="button" data-where="City of Chicago" class="on">City of Chicago</button>
+      <button type="button" data-where="Suburban Cook County">Suburban Cook County</button>
+    </div>
+    <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+    <div id="ptext" class="foot" style="margin-top:0"></div>
+    <div id="steps"><p class="foot">Loading the launch path...</p></div>
+    <p class="foot">Green tags mean Deviate checked the contact against a public source on that date. Gray tags are still being
+      verified. Sponsored slots are always labeled and never ranked above a government office. General guidance, not legal,
+      tax or financial advice.</p>
+  </section>
+  <p class="foot"><a href="/about" style="color:var(--accent-dark)">About Deviate: why we built it and who is behind it</a></p>
 </main>
+
+<button type="button" id="ask-open">Ask Deviate</button>
+<aside id="ask" aria-label="Ask Deviate">
+  <div class="ahead">
+    <div><b>Ask Deviate</b><small>Answers from Deviate's checked Cook County library and official sites, with a local person to call.</small></div>
+    <button type="button" id="ask-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="chat" id="chat" aria-live="polite">
+    <div class="msg bot"><p>Ask anything about opening your food business in Cook County. I will tell you which of the 21 steps it
+      belongs to, link every fact to its source, and name the local person to call next.</p></div>
+  </div>
+  <div class="ctx" id="ctx"></div>
+  <div class="chips" id="chips"></div>
+  <form class="abox" id="ask-form">
+    <textarea id="q" maxlength="800" placeholder="Type your question" aria-label="Your question"></textarea>
+    <button type="submit" id="ask-go">Ask</button>
+  </form>
+</aside>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -156,6 +245,7 @@
     ticker = setInterval(() => { i = Math.min(i + 1, steps.length - 1); showStatus('<span class="spinner"></span>' + steps[i]); }, 4000);
     try {
       const res = await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (res.status === 429) throw new Error("You have built the most briefs allowed in one hour. Please try again later.");
       const data = await res.json().catch(() => ({ error: "The brief could not be built. Please try again in a moment." }));
       if (!res.ok || data.error) throw new Error(data.error || "The brief could not be built. Please try again in a moment.");
       render(data);
@@ -183,6 +273,127 @@
     fileName = "Food-Scout-" + (d.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "brief") + ".md";
     $("brief").style.display = "block";
     $("brief").scrollIntoView({ behavior: "smooth" });
+  }
+
+  /* ---------- Launch path ---------- */
+  let PATH = null, where = "City of Chicago", askStep = null;
+  const DONE_KEY = "deviate-path-done";
+  const done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
+  const side = () => (where === "Suburban Cook County" ? "suburb" : "chicago");
+  const link = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+
+  function helperCard(key) {
+    const h = PATH.helpers[key];
+    if (!h || (h.where !== "both" && h.where !== side())) return "";
+    const tag = h.sponsored ? '<span class="tag spon">Sponsored slot, open</span>'
+      : h.checked ? `<span class="tag ok">Checked ${esc(h.checked)}</span>` : '<span class="tag tbd">Being verified</span>';
+    const contact = [h.phone ? esc(h.phone) : "", h.url ? link("Website", h.url) : ""].filter(Boolean).join(" &middot; ");
+    return `<div class="helper"><b>${esc(h.name)}</b>${esc(h.what)}${contact ? `<div style="margin-top:4px">${contact}</div>` : ""}${tag}</div>`;
+  }
+
+  function drawPath() {
+    if (!PATH) return;
+    let html = "", lastPhase = -1;
+    for (const s of PATH.steps) {
+      if (s.phase !== lastPhase) { html += `<div class="phase">${esc(PATH.phases[s.phase])}</div>`; lastPhase = s.phase; }
+      const here = s[side()] ? `<div class="here"><b>${where === "City of Chicago" ? "In Chicago" : "In the suburbs"}:</b> ${esc(s[side()])}</div>` : "";
+      const helpers = s.helpers.map(helperCard).join("");
+      html += `<details class="step${done.has(s.n) ? " done" : ""}" data-n="${s.n}">
+        <summary><span class="num">${done.has(s.n) ? "&#10003;" : s.n}</span><span>${esc(s.title)}</span><span class="meta">${esc(s.time)}</span></summary>
+        <div class="sbody">
+          <div><b>Why now:</b> ${esc(s.why)}</div>${here}
+          <h4>What to do</h4><ul>${s.do.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+          <div><b>Cost:</b> ${esc(s.cost)} &nbsp; <b>Time:</b> ${esc(s.time)}</div>
+          <div class="watch"><b>Common mistake:</b> ${esc(s.watch)}</div>
+          <h4>Local people to call</h4><div class="helpers">${helpers || '<div class="foot">No local helper listed for this location yet.</div>'}</div>
+          <h4>Learn more</h4><ul>${s.learn.map(([t, u]) => `<li>${link(t, u)}</li>`).join("")}</ul>
+          <div class="srow">
+            <label><input type="checkbox" data-done="${s.n}" ${done.has(s.n) ? "checked" : ""}> I finished this step</label>
+            <button type="button" class="secondary" data-ask="${s.n}">Ask Deviate about this step</button>
+          </div>
+        </div></details>`;
+    }
+    $("steps").innerHTML = html;
+    const pct = Math.round((done.size / PATH.steps.length) * 100);
+    $("pfill").style.width = pct + "%";
+    $("ptext").textContent = `${done.size} of ${PATH.steps.length} steps done`;
+  }
+
+  function setWhere(w) {
+    where = w;
+    document.querySelectorAll(".toggle button").forEach((b) => b.classList.toggle("on", b.dataset.where === w));
+    const open = [...document.querySelectorAll(".step[open]")].map((d) => d.dataset.n);
+    drawPath();
+    open.forEach((n) => { const d = document.querySelector(`.step[data-n="${n}"]`); if (d) d.open = true; });
+    showCtx();
+  }
+  document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => setWhere(b.dataset.where)));
+  document.querySelectorAll("input[name=where]").forEach((r) => r.addEventListener("change", () => setWhere(r.value)));
+
+  $("steps").addEventListener("change", (e) => {
+    const n = Number(e.target.dataset.done);
+    if (!n) return;
+    e.target.checked ? done.add(n) : done.delete(n);
+    localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+    setWhere(where);
+  });
+  $("steps").addEventListener("click", (e) => {
+    const n = Number(e.target.dataset.ask);
+    if (n) openAsk(n);
+  });
+
+  fetch("/api/ask").then((r) => r.json()).then((d) => { PATH = d; drawPath(); })
+    .catch(() => { $("steps").innerHTML = '<p class="foot">The launch path could not load. Please refresh the page.</p>'; });
+
+  /* ---------- Ask Deviate ---------- */
+  const history = [];
+  function showCtx() {
+    const s = PATH && askStep ? PATH.steps.find((x) => x.n === askStep) : null;
+    $("ctx").textContent = (s ? `Asking about step ${s.n}: ${s.title}. ` : "") + where + ".";
+    const chips = s
+      ? [`What do I need before step ${s.n}?`, "What does this cost?", "Who should I call first?"]
+      : ["What should I do first?", "Do I need a lease before a license?", "What grants could I qualify for?"];
+    $("chips").innerHTML = chips.map((c) => `<button type="button">${esc(c)}</button>`).join("");
+  }
+  function openAsk(n) {
+    askStep = n || askStep;
+    $("ask").classList.add("open"); $("ask-open").style.display = "none";
+    showCtx(); $("q").focus();
+  }
+  $("ask-open").addEventListener("click", () => openAsk(null));
+  $("ask-close").addEventListener("click", () => { $("ask").classList.remove("open"); $("ask-open").style.display = ""; });
+  $("chips").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; send(); } });
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+  $("ask-form").addEventListener("submit", (e) => { e.preventDefault(); send(); });
+
+  function bubble(cls, html) {
+    const d = document.createElement("div");
+    d.className = "msg " + cls; d.innerHTML = html;
+    $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight;
+    return d;
+  }
+
+  async function send() {
+    const q = $("q").value.trim();
+    if (!q) { $("q").placeholder = "Type a question first"; return; }
+    $("q").value = ""; $("ask-go").disabled = true;
+    bubble("me", esc(q));
+    const wait = bubble("bot", '<span class="spinner"></span>Checking the Deviate library and official sites...');
+    const profile = { name: $("name").value.trim(), kind: $("kind").value, area: $("area").value.trim(),
+      stage: document.querySelector("input[name=stage]:checked").value };
+    try {
+      const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, history, step: askStep, where, profile }) });
+      if (res.status === 429) throw new Error("You have reached the limit of questions for this hour. Please try again later, or call the helper listed on your step.");
+      const data = await res.json().catch(() => ({ error: "Ask Deviate could not answer just now. Please try again." }));
+      if (!res.ok || data.error) throw new Error(data.error);
+      wait.innerHTML = md(data.answer);
+      history.push({ role: "user", text: q }, { role: "assistant", text: data.answer });
+    } catch (err) {
+      wait.innerHTML = esc(err.message || "Ask Deviate could not answer just now. Please try again.");
+    } finally {
+      $("ask-go").disabled = false; $("chat").scrollTop = $("chat").scrollHeight;
+    }
   }
 
   $("download").addEventListener("click", () => {
