@@ -225,3 +225,12 @@ ul.plain span { color:var(--soft); }
   .rail, .top, .btn, .ask, .row, .walk, #ask-panel { display:none !important; }
   .summary, .promise { background:none; color:inherit; border:1.5px solid var(--ink); }
 }
+
+/* Request an introduction, under a provider */
+.intro { margin:4px 0 10px; }
+.intro form { border:1.5px solid var(--line); border-radius:6px; padding:16px; margin-top:8px; max-width:480px; }
+.intro .field { margin-bottom:12px; font-weight:700; display:block; }
+.intro .field input { margin-top:4px; font-weight:400; }
+.intro .agree { display:flex; gap:10px; align-items:flex-start; margin:4px 0 14px; }
+.intro .trap { position:absolute; left:-9999px; width:1px; height:1px; }
+@media print { .intro { display:none !important; } }

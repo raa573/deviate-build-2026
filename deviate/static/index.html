@@ -29,7 +29,7 @@
   <header class="top"><a href="/about">About us</a><span id="account"></span></header>
   <main>
     <section id="view"><p class="soft">Loading Deviate…</p></section>
-    <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay. <a href="/about">About us</a></footer>
+    <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay. We count visits and clicks without names, to see what helps. <a href="/about">About us</a></footer>
   </main>
 </div>
 <script>
@@ -60,7 +60,15 @@ async function busy(btn, out, label, work) {
   btn.disabled = false; btn.textContent = old;
 }
 const money = n => "$" + n.toLocaleString("en-US");
-const provider = p => el("li", {}, link(p.name, p.url), p.sponsored && el("span", { className: "tag", style: "margin-left:8px" }, "Sponsored"), p.cost ? ` (${p.cost})` : "", ". " + p.what, p.phone ? `. ${p.phone}` : "");
+// One provider in a list. "source" says where it came from: our plan, our own list, or a web search.
+// Offices in the plan have their phone number right there, so only the other two get an introduction button.
+const provider = (s, source) => p => {
+  const who = { step_id: s.id, provider: p.name, provider_url: p.url || "", source, sponsored: !!p.sponsored };
+  const a = link(p.name, p.url);
+  if (a.tagName === "A") a.addEventListener("click", () => track("click", who));
+  return el("li", {}, a, p.sponsored && el("span", { className: "tag", style: "margin-left:8px" }, "Sponsored"), p.cost ? ` (${p.cost})` : "", ". " + p.what, p.phone ? `. ${p.phone}` : "",
+    source !== "plan" && opts.counting && introBox(p, who));
+};
 const btn = (text, onclick, alt) => el("button", { type: "button", className: alt ? "btn alt" : "btn", onclick }, text);
 
 // ---- What we know so far. Kept in this browser only. ----
@@ -70,6 +78,50 @@ let state = { answers: {}, hints: {}, done: [] };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
 const keep = () => localStorage.setItem(KEY, JSON.stringify(state));
 const A = () => state.answers;
+
+// ---- Counting. No names: a random id kept in this browser tells one visitor from another. ----
+let visitor = "";
+try {
+  visitor = localStorage.getItem("deviate:visitor") || "";
+  if (!visitor) localStorage.setItem("deviate:visitor", visitor = crypto.randomUUID());
+} catch {}
+const where = () => ({ visitor, business: A().business || "", place: A().place || "", area: (state.area || "").slice(0, 60) });
+function track(kind, extra = {}) {
+  if (!opts || !opts.counting) return;
+  try { fetch("/api/event", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, ...where(), ...extra }) }).catch(() => {}); } catch {}
+}
+
+// ---- Ask Deviate to introduce the founder to one provider. ----
+function introBox(p, who) {
+  const box = el("div", { className: "intro" }), out = el("div", { className: "out" });
+  out.setAttribute("aria-live", "polite");
+  const input = (label, props) => { const i = el("input", props); return [el("label", { className: "field" }, label, i), i]; };
+  const open = el("button", { type: "button", className: "plain small" }, "Request an introduction");
+  open.onclick = () => {
+    const [nameRow, name] = input("Your name", { type: "text", required: true, minLength: 2, maxLength: 120, autocomplete: "name" });
+    const [emailRow, email] = input("Email", { type: "email", required: true, maxLength: 200, autocomplete: "email", value: me.email || "" });
+    const [phoneRow, phone] = input("Phone (optional)", { type: "tel", maxLength: 40, autocomplete: "tel" });
+    const [noteRow, note] = input("What do you need? (optional)", { type: "text", maxLength: 600 });
+    const trap = el("input", { type: "text", name: "website", tabIndex: -1, autocomplete: "off", className: "trap" }); // Robots fill this in. People never see it.
+    trap.setAttribute("aria-hidden", "true");
+    const agree = el("input", { type: "checkbox", required: true });
+    const go = el("button", { className: "btn alt" }, "Send my request");
+    const f = el("form", {}, el("p", { className: "small" }, `Deviate will pass your details to ${p.name} and ask them to contact you. It is free for you.`),
+      nameRow, emailRow, phoneRow, noteRow, trap,
+      el("label", { className: "agree small" }, agree, `Share my name and contact details with ${p.name}.`),
+      el("div", { className: "row" }, go, btn("Cancel", () => box.replaceChildren(open, out), true)));
+    f.onsubmit = async e => {
+      e.preventDefault(); go.disabled = true; go.textContent = "Sending…"; out.replaceChildren();
+      try {
+        await api("/api/intro", { ...where(), ...who, name: name.value, email: email.value, phone: phone.value, note: note.value, consent: agree.checked, website: trap.value });
+        box.replaceChildren(el("p", { className: "ok small" }, `Request received. Deviate will ask ${p.name} to contact you.`));
+      } catch (err) { out.replaceChildren(el("p", { className: "warn" }, err.message)); go.disabled = false; go.textContent = "Send my request"; }
+    };
+    box.replaceChildren(f, out); name.focus();
+  };
+  box.append(open, out);
+  return box;
+}
 
 // ---- The decision tree. A question shows only when its "when" rule matches the answers. ----
 const applies = q => Object.entries(q.when || {}).every(([k, ok]) => ok.includes(A()[k]));
@@ -301,7 +353,7 @@ function stepBody(s) {
   if (s.form) dl.append(...row("Form", link(s.form.label, s.form.url)));
   if (s.do && s.do.length) dl.append(...row("Do this", el("ol", {}, ...s.do.map(b => el("li", {}, b)))));
   if (s.bring.length) dl.append(...row("Have ready", el("ul", {}, ...s.bring.map(b => el("li", {}, b)))));
-  if (s.help.length) dl.append(...row("Local help", el("ul", {}, ...s.help.map(provider))));
+  if (s.help.length) dl.append(...row("Local help", el("ul", {}, ...s.help.map(provider(s, "plan")))));
   if (s.sources.length) dl.append(...row("Source", ...s.sources.flatMap((x, i) => [i ? ", " : "", link(x.label, x.url)])));
   const body = el("div", { className: "body" }, el("p", {}, s.why), s.tip && el("p", {}, s.tip), dl);
   if (s.checkable) {
@@ -318,11 +370,11 @@ function stepBody(s) {
     const b = el("button", { className: "btn alt" }, "Find help near me");
     const f = el("form", { className: "row", style: "margin-top:14px" }, area, b);
     f.onsubmit = e => { e.preventDefault(); state.area = area.value; keep(); busy(b, found, "Searching…", async () => {
-      const r = await api("/api/providers", { step_id: s.id, business: A().business, place: A().place, area: area.value });
-      const listed = r.listed.length ? [el("p", {}, "Listed with Deviate"), el("ul", { style: "margin-bottom:14px" }, ...r.listed.map(provider))] : [];
+      const r = await api("/api/providers", { step_id: s.id, business: A().business, place: A().place, area: area.value, visitor });
+      const listed = r.listed.length ? [el("p", {}, "Listed with Deviate"), el("ul", { style: "margin-bottom:14px" }, ...r.listed.map(provider(s, "listed")))] : [];
       if (listed.length && !r.providers.length) return listed;
       if (!r.providers.length) return el("p", {}, "We didn't find a good match. Try a nearby town or a larger area.");
-      return [...listed, el("ul", {}, ...r.providers.map(provider)), el("p", { className: "small soft", style: "margin-top:8px" }, "Found by web search. We haven't vetted these providers.")];
+      return [...listed, el("ul", {}, ...r.providers.map(provider(s, "search"))), el("p", { className: "small soft", style: "margin-top:8px" }, "Found by web search. We haven't vetted these providers.")];
     }); };
     body.append(f, found);
   }
@@ -334,7 +386,7 @@ async function showPlan() {
     const choices = Object.entries(A()).filter(([, v]) => typeof v === "string" && v.length < 40);
     plan = await api("/api/plan?" + new URLSearchParams(choices));
   } catch (e) { return screen("question", el("h1", {}, "We couldn't load your plan"), el("p", { className: "warn" }, e.message), btn("Try again", showPlan)); }
-  overview();
+  track("plan"); overview();
 }
 const isDone = s => state.done.includes(s.id);
 function overview() {
@@ -368,6 +420,7 @@ function walk(i) {
     state.done = state.done.filter(x => x !== s.id).concat(done ? s.id : []); keep();
     last ? overview() : walk(i + 1);
   };
+  track("step", { step_id: s.id });
   const bar = el("progress", { max: plan.steps.length, value: i + 1 }); bar.setAttribute("aria-label", "Place in your plan");
   screen("step", bar, el("p", { className: "soft", style: "margin-top:10px" }, `Step ${i + 1} of ${plan.steps.length}: ${s.phase}`),
     el("h1", { style: "margin-top:8px" }, s.title), stepBody(s),
@@ -390,7 +443,7 @@ function questionBox() {
   return el("section", { className: "ask" }, el("h2", {}, "Stuck on this step?"), el("p", { className: "soft" }, "Ask a question. We search official city, county and state sites for the answer."), f, out);
 }
 
-api("/api/options").then(async o => { opts = o; await loadMe(); next(); }).catch(e => $("view").replaceChildren(el("p", { className: "warn" }, e.message)));
+api("/api/options").then(async o => { opts = o; track("visit"); await loadMe(); next(); }).catch(e => $("view").replaceChildren(el("p", { className: "warn" }, e.message)));
 </script>
 <script src="/static/ask.js" defer></script>
 </body>

@@ -34,7 +34,7 @@ for folder in (HERE.parent, HERE.parent / "main-street-scout"):  # auth.py, prof
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 import scout  # noqa: E402
-from deviate import accounts  # noqa: E402
+from deviate import accounts, tracking  # noqa: E402
 
 DATA = json.loads((HERE / "plan.json").read_text())
 STEPS = {s["id"]: s for s in DATA["steps"]}
@@ -50,6 +50,7 @@ LIMIT, WINDOW = 30, 3600  # live requests per visitor per hour; each one costs A
 
 app = FastAPI(title="Deviate")
 app.include_router(accounts.router)
+app.include_router(tracking.router)
 _hits: dict[str, deque] = defaultdict(deque)
 _fee_cache: dict[str, tuple[float, dict]] = {}
 
@@ -154,7 +155,7 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 @app.get("/api/options")
 def options() -> dict:
-    return {k: DATA[k] for k in ("businesses", "places", "questions")} | {"accounts": accounts.enabled()}
+    return {k: DATA[k] for k in ("businesses", "places", "questions")} | {"accounts": accounts.enabled(), "counting": tracking.enabled()}
 
 
 @app.get("/api/plan")
@@ -242,6 +243,20 @@ class ProviderQuery(BaseModel):
     business: str
     place: str = "chicago"
     area: str = Field(min_length=2, max_length=60)
+    visitor: str = Field(default="", max_length=40, pattern=tracking.SLUG)
+
+
+def count_shown(q: ProviderQuery, listed: list[dict], found: list[dict]) -> None:
+    """Count the search and every provider it showed, so we can tell each one how often founders saw them."""
+    where = {"visitor": q.visitor, "business": q.business, "place": q.place, "area": q.area, "step_id": q.step_id}
+    tracking.record("search", **where)
+    rows = [
+        {"provider": p["name"], "provider_url": p["url"], "source": source, "sponsored": bool(p.get("sponsored"))}
+        for source, group in (("listed", listed), ("search", found))
+        for p in group
+    ]
+    if rows:
+        tracking.record("shown", rows, **where)
 
 
 @app.post("/api/providers")
@@ -253,6 +268,7 @@ def providers(q: ProviderQuery, request: Request) -> dict:
     limit(request)
     listed = accounts.listed_providers(request, q.step_id, q.business, q.place, q.area)
     if len(listed) >= 3:
+        count_shown(q, listed, [])
         return {"listed": listed, "providers": []}
     results = TavilyClient().search(
         query=f"{step['find']} near {q.area}, Chicago area, Illinois",
@@ -270,7 +286,9 @@ def providers(q: ProviderQuery, request: Request) -> dict:
         ProviderList,
     )
     real = {r["url"] for r in results}
-    return {"listed": listed, "providers": [p for p in found["providers"] if p["url"] in real][:5]}
+    picked = [p for p in found["providers"] if p["url"] in real][:5]
+    count_shown(q, listed, picked)
+    return {"listed": listed, "providers": picked}
 
 
 class MarketQuery(BaseModel):

@@ -197,3 +197,102 @@ def test_ask_deviate_is_on_every_page_and_answers_before_a_plan_exists(web, monk
     monkeypatch.setattr(site, "TavilyClient", lambda: None)
     r = web.post("/api/ask", json={"question": "Where do I start?", "answers": {}})
     assert r.status_code == 200 and r.json()["answer"] == "Call the Small Business Center."
+
+
+@pytest.fixture
+def counted(web, monkeypatch):
+    """The site with counting switched on and the database replaced by a list."""
+    from deviate import tracking
+
+    saved = []
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "secret")
+    monkeypatch.setattr(tracking, "_insert", lambda table, rows: saved.extend((table, r) for r in rows))
+    tracking._event_hits.clear()
+    tracking._intro_hits.clear()
+    return web, saved
+
+
+INTRO = {
+    "name": "Ana Lopez", "email": "ana@example.com", "consent": True, "provider": "Pilsen Kitchen",
+    "provider_url": "https://kitchen.example", "source": "search", "step_id": "kitchen", "business": "truck",
+    "place": "chicago", "area": "Pilsen",
+}
+
+
+def test_counting_is_off_without_the_secret_key(web, monkeypatch):
+    monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
+    assert web.get("/api/options").json()["counting"] is False
+    assert web.post("/api/event", json={"kind": "visit"}).status_code == 200
+    assert web.post("/api/intro", json=INTRO).status_code == 503
+
+
+def test_events_are_counted_without_names(counted):
+    web, saved = counted
+    assert web.get("/api/options").json()["counting"] is True
+    body = {"kind": "click", "visitor": "abc-123", "business": "truck", "step_id": "kitchen", "provider": "Pilsen Kitchen", "source": "search"}
+    assert web.post("/api/event", json=body, headers={"x-forwarded-for": "9.9.9.9"}).status_code == 200
+    table, row = saved[0]
+    assert table == "site_events" and row["kind"] == "click" and row["provider"] == "Pilsen Kitchen"
+    assert "9.9.9.9" not in str(row) and not {"name", "email", "phone"} & set(row)
+    assert web.post("/api/event", json={"kind": "made-up"}).status_code == 422
+
+
+def test_a_database_failure_never_breaks_counting(counted, monkeypatch):
+    from deviate import tracking
+
+    web, _ = counted
+
+    def fail(table, rows):
+        raise RuntimeError("database is down")
+
+    monkeypatch.setattr(tracking, "_insert", fail)
+    assert web.post("/api/event", json={"kind": "visit"}).status_code == 200
+    r = web.post("/api/intro", json=INTRO)
+    assert r.status_code == 502 and "database" not in r.text
+
+
+def test_intro_needs_consent_and_a_real_email(counted):
+    web, saved = counted
+    assert web.post("/api/intro", json={**INTRO, "consent": False}).status_code == 422
+    assert web.post("/api/intro", json={**INTRO, "email": "not an email"}).status_code == 422
+    assert web.post("/api/intro", json={**INTRO, "website": "http://spam.example"}).status_code == 200
+    assert saved == []
+    assert web.post("/api/intro", json={**INTRO, "name": "  Ana Lopez "}).status_code == 200
+    table, row = saved[0]
+    assert table == "intro_requests" and row["name"] == "Ana Lopez" and row["consent"] is True
+    assert "website" not in row
+
+
+def test_intro_requests_are_limited_each_hour(counted):
+    web, saved = counted
+    codes = [web.post("/api/intro", json=INTRO).status_code for _ in range(6)]
+    assert codes == [200] * 5 + [429] and len(saved) == 5
+
+
+def test_provider_search_counts_what_it_showed(counted, signed_in, monkeypatch):
+    web, saved = counted
+    rows = [{"name": n, "step": "kitchen", "website": "https://x.example", "sponsored": n == "B"} for n in "ABC"]
+    monkeypatch.setattr(profiles, "_load_providers", lambda a, r: rows)
+    monkeypatch.setattr(profiles, "explain", lambda profile, found: found)
+    web.post("/api/providers", json={"step_id": "kitchen", "business": "truck", "area": "Pilsen", "visitor": "abc"})
+    kinds = [row["kind"] for _, row in saved]
+    assert kinds == ["search", "shown", "shown", "shown"]
+    shown = [row for _, row in saved if row["kind"] == "shown"]
+    assert {r["provider"] for r in shown} == {"A", "B", "C"} and all(r["source"] == "listed" and r["visitor"] == "abc" for r in shown)
+    assert [r["sponsored"] for r in shown if r["provider"] == "B"] == [True]
+
+
+def test_report_counts_each_founder_once():
+    import report
+
+    events = [
+        {"kind": "visit", "visitor": "a"}, {"kind": "visit", "visitor": "a"}, {"kind": "visit", "visitor": "b"},
+        {"kind": "plan", "visitor": "a", "business": "truck"}, {"kind": "plan", "visitor": "a", "business": "truck"},
+        {"kind": "search", "visitor": "a", "step_id": "kitchen", "area": "pilsen"},
+        {"kind": "shown", "visitor": "a", "provider": "Pilsen Kitchen"},
+        {"kind": "click", "visitor": "a", "provider": "Pilsen Kitchen"},
+    ]
+    s = report.summarize(events, [{"provider": "Pilsen Kitchen"}])
+    assert (s["visitors"], s["planners"], s["searchers"], s["intros"]) == (2, 1, 1, 1)
+    assert s["by_business"] == {"truck": 1} and s["by_area"] == {"Pilsen": 1}
+    assert s["providers"]["Pilsen Kitchen"] == {"shown": 1, "clicks": 1, "intros": 1, "sponsored": False}
