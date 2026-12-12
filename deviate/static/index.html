@@ -299,6 +299,7 @@ function stepBody(s) {
   out.setAttribute("aria-live", "polite"); found.setAttribute("aria-live", "polite");
   const dl = el("dl", {}, ...row("Office", link(o.name, o.url), ...[o.address, o.phone, o.email].filter(Boolean).flatMap(x => [el("br"), x])), ...row("Fee", s.fee.label));
   if (s.form) dl.append(...row("Form", link(s.form.label, s.form.url)));
+  if (s.do && s.do.length) dl.append(...row("Do this", el("ol", {}, ...s.do.map(b => el("li", {}, b)))));
   if (s.bring.length) dl.append(...row("Have ready", el("ul", {}, ...s.bring.map(b => el("li", {}, b)))));
   if (s.help.length) dl.append(...row("Local help", el("ul", {}, ...s.help.map(provider))));
   if (s.sources.length) dl.append(...row("Source", ...s.sources.flatMap((x, i) => [i ? ", " : "", link(x.label, x.url)])));
