@@ -25,13 +25,15 @@ Stop and flag the problem to your teammate, who posts it on the board task, when
 
 Food Scout is the working prototype of Deviate, a website that helps people in Cook County start a business. An owner enters a business name, a type of food business, Chicago or suburban Cook County, a neighborhood or town, and whether the business is open yet. The app runs live Tavily web searches, has Claude write each section from those results only, and returns a one-page brief that can be downloaded.
 
-The brief has five sections built at the same time (local market, finding customers, shared kitchens, money, licenses and inspections) plus three actions for this week. `DEVIATE_OVERVIEW.md` is the product vision. The `README.md` still describes the earlier Chicago-only, four-section version; trust the code over it until board task t10 updates it.
+The brief has five sections built at the same time (local market, finding customers, shared kitchens, money, licenses and inspections) plus three actions for this week. `DEVIATE_OVERVIEW.md` is the product vision. If the `README.md` and the code ever disagree, trust the code and flag the difference.
 
 ## Files
 
 - `scout.py`: the engine. `FOOD_TYPES` holds the business types and their license searches; `sections_for` defines each section's searches and writing instruction; `build_brief` runs them.
 - `app.py`: the Streamlit web page (form, progress messages, brief, download button).
-- `requirements.txt`: the Python packages.
+- `web/`: the online version. `index.html` is the page, `api/brief.py` takes the form answers and returns the brief, and `deploy.sh` copies `scout.py` in and publishes to Vercel.
+- `requirements.txt`: the Python packages for the local page.
+- `README.md`, `DEMO_SCRIPT.md`: the guide and the 90-second demo. Update them when the app changes.
 - `.env.example`: which keys are expected. Copy it to `.env` and fill it in locally. `.env` never goes into the project.
 
 ## Run it

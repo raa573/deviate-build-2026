@@ -1,6 +1,6 @@
 # Food Scout by Deviate
 
-**Deviate: Do Something Different.** Food Scout walks anyone in Cook County, Illinois from a food business idea to opening day. The owner enters a business name, picks one of six food business types, says whether it is in the City of Chicago or a suburban Cook County town, names the neighborhood or town, and says whether the business is open yet. In about 20 seconds, Food Scout searches the live web and returns a one-page brief with every claim linked to its public source.
+**Deviate: Do Something Different.** Food Scout walks anyone in Cook County, Illinois from a food business idea to opening day. The owner enters a business name, picks one of six food business types, says whether it is in the City of Chicago or a suburban Cook County town, names the neighborhood or town, and says whether the business is open yet. In about 20 to 25 seconds, Food Scout searches the live web and returns a one-page brief with every claim linked to its public source.
 
 Built for the "Main Street" track of the Claude plus Tavily Build Day, 2026-12-12.
 
@@ -40,6 +40,9 @@ The brief downloads as a Markdown file (plain text with simple formatting that o
 | `web/deploy.sh` | Copies the engine next to that program and publishes the web version to Vercel (a free web hosting service) |
 | `requirements.txt` | The Python packages the local page needs |
 | `.env.example` | A blank copy of the private settings file, showing which keys are expected |
+| `CLAUDE.md` | Instructions for each teammate's coding agent: the rules to follow, how to run the app, and how to work from a board task |
+| `DEMO_SCRIPT.md` | The 90-second demo, with the form answers to use |
+| `DEVIATE_OVERVIEW.md` | The product vision and pitch overview |
 
 ## For teammates and their agents: using the engine
 
