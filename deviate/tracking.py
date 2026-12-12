@@ -11,15 +11,18 @@ except a failed introduction request, which the founder needs to know about.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import os
 import time
+import unicodedata
 from collections import defaultdict, deque
 from functools import lru_cache
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 log = logging.getLogger("deviate")
 router = APIRouter(prefix="/api")
@@ -45,6 +48,25 @@ def _client(url: str, key: str):
 def _insert(table: str, rows: list[dict]) -> None:
     """The one place that touches the database. Tests replace it."""
     _client(os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_SECRET_KEY"].strip()).table(table).insert(rows).execute()
+
+
+def clean(text: str) -> str:
+    """Drop control and other invisible characters, so stored text is safe to print in a terminal."""
+    return "".join(c for c in text if unicodedata.category(c)[0] != "C").strip()
+
+
+def sign(step_id: str, provider: str, url: str, source: str, sponsored: bool) -> str:
+    """A stamp the server puts on each provider it shows. A click or an introduction request counts
+    only with a matching stamp, so nobody can invent a provider or pad one provider's numbers by name."""
+    key = os.getenv("SUPABASE_SECRET_KEY", "").strip().encode()
+    parts = (clean(step_id), clean(provider), clean(url), source, "1" if sponsored else "0")
+    return hmac.new(key, b"deviate-provider\x1f" + "\x1f".join(parts).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def stamp(step_id: str, source: str, providers: list[dict]) -> list[dict]:
+    if not enabled():
+        return providers
+    return [{**p, "token": sign(step_id, p["name"], p.get("url") or "", source, bool(p.get("sponsored")))} for p in providers]
 
 
 def _allowed(hits: dict[str, deque], request: Request, most: int) -> bool:
@@ -81,6 +103,17 @@ class Context(BaseModel):
     provider_url: str = Field(default="", max_length=500)
     source: Source = ""
     sponsored: bool = False
+    token: str = Field(default="", max_length=64)
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _printable(cls, value):
+        return clean(value) if isinstance(value, str) else value
+
+    def stamped(self) -> bool:
+        """True when the server really showed this provider on this step."""
+        mine = sign(self.step_id, self.provider, self.provider_url, self.source, self.sponsored)
+        return bool(self.provider) and hmac.compare_digest(self.token, mine)
 
 
 class Event(Context):
@@ -99,8 +132,10 @@ class Intro(Context):
 
 @router.post("/event")
 def event(body: Event, request: Request) -> dict:
+    if body.kind == "click" and not body.stamped():
+        return {"ok": True}
     if _allowed(_event_hits, request, EVENT_LIMIT):
-        record(**body.model_dump())
+        record(**body.model_dump(exclude={"token"}))
     return {"ok": True}
 
 
@@ -111,10 +146,11 @@ def intro(body: Intro, request: Request) -> dict:
         raise HTTPException(503, "Introductions are not set up on this site yet.")
     if body.website:
         return {"ok": True}
+    if not body.stamped():
+        raise HTTPException(400, "Search for help again, then send your request.")
     if not _allowed(_intro_hits, request, INTRO_LIMIT):
         raise HTTPException(429, "You have reached the hourly limit for introduction requests. Try again later.")
-    row = body.model_dump(exclude={"website"})
-    row = {k: v.strip() if isinstance(v, str) else v for k, v in row.items()}
+    row = body.model_dump(exclude={"website", "token"})
     try:
         _insert("intro_requests", [row])
     except Exception as exc:

@@ -63,7 +63,7 @@ const money = n => "$" + n.toLocaleString("en-US");
 // One provider in a list. "source" says where it came from: our plan, our own list, or a web search.
 // Offices in the plan have their phone number right there, so only the other two get an introduction button.
 const provider = (s, source) => p => {
-  const who = { step_id: s.id, provider: p.name, provider_url: p.url || "", source, sponsored: !!p.sponsored };
+  const who = { step_id: s.id, provider: p.name, provider_url: p.url || "", source, sponsored: !!p.sponsored, token: p.token || "" };
   const a = link(p.name, p.url);
   if (a.tagName === "A") a.addEventListener("click", () => track("click", who));
   return el("li", {}, a, p.sponsored && el("span", { className: "tag", style: "margin-left:8px" }, "Sponsored"), p.cost ? ` (${p.cost})` : "", ". " + p.what, p.phone ? `. ${p.phone}` : "",
