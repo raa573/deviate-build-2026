@@ -18,12 +18,14 @@ uv run python -m pytest                    # data checks, no keys needed
 | `deviate/static/index.html` | The whole website |
 | `deviate/accounts.py` | Optional sign-in, saved business and listed providers, using `auth.py` and `profiles.py` |
 | `main-street-scout/scout.py` | Food Scout, which writes the market research step |
+| `deviate/tracking.py` | Counts visits, plans and provider clicks without names, and saves a founder's request to be introduced to a provider. Run `tracking.sql` once in the Supabase SQL Editor first |
+| `report.py` | Prints the numbers to bring to a provider: founders, plans, and each provider's views, clicks and introduction requests. `uv run report.py` |
 
 **How the tree branches:** a question appears only when its `when` rule matches earlier answers. A step's `variants` work the same way, and can change its details or `skip` it.
 
 **The rule for fees:** a fee goes in `plan.json` only with a link to the official page that states it. If we can't confirm one, leave `min` and `max` as `null` and say so in the label. Update `checked` after re-checking the sources.
 
-**Hosting:** Vercel runs the site from `main` using `vercel.json` and `[tool.vercel]` in `pyproject.toml`. It needs `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Packages the website needs go in `dependencies`. Everything else goes in the `dev` group.
+**Hosting:** Vercel runs the site from `main` using `vercel.json` and `[tool.vercel]` in `pyproject.toml`. It needs `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add `SUPABASE_SECRET_KEY` to switch on counting and the "Request an introduction" button. Without it the site counts nothing and hides the button. Introduction requests hold founders' contact details, so they stay in Supabase and never go into this public project. Packages the website needs go in `dependencies`. Everything else goes in the `dev` group.
 
 ---
 
