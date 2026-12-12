@@ -6,11 +6,13 @@ those sources only. A final call turns the sections into three actions.
 Run directly for a smoke test:  .venv/bin/python scout.py
 """
 
+import json
 import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
@@ -85,9 +87,62 @@ SYSTEM = (
     "link, e.g. ([Chicago Reader](https://...)). If the sources do not support a claim, leave it "
     "out; never invent names, dates, amounts or deadlines. Skip past events. Be specific and "
     "plain-spoken. Write without contractions, em dashes or curly quotes. Use short markdown "
-    "bullets under bold sub-labels. No section heading; it is "
+    "bullets under bold sub-labels. State the fee for a government license, permit, registration or "
+    "certificate only from a CHECKED BY DEVIATE source or an official government page. Otherwise leave "
+    "the amount out and say to ask the office. No section heading; it is "
     "added for you. Keep the section under 250 words."
 )
+
+
+# Deviate's hand-checked steps and fees. deploy.sh copies the file next to the web function.
+PLAN_FILES = (
+    Path(__file__).with_name("_plan.json"),
+    Path(__file__).resolve().parent.parent / "deviate" / "plan.json",
+)
+PLAN_BUSINESS = {
+    "Restaurant or cafe": "restaurant",
+    "Food truck": "truck",
+    "Caterer": "caterer",
+    "Bakery": "bakery",
+    "Home-based cottage food seller": "cottage",
+    "Packaged food maker": "packaged",
+}
+# These places run their own health department or are licensed by the county, so their steps differ.
+PLAN_PLACES = {
+    "evanston": "evanston",
+    "skokie": "skokie",
+    "oak park": "oakpark",
+    "stickney": "stickney",
+    "unincorporated": "unincorporated",
+}
+
+
+def checked_facts(kind: str, where: str, area: str) -> list[dict]:
+    """Deviate's checked steps for this business and place, shaped like search results."""
+    path = next((p for p in PLAN_FILES if p.exists()), None)
+    if path is None:
+        print("Food Scout: checked fees file not found, using web search only", file=sys.stderr)
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    place = "chicago"
+    if where != CHICAGO:
+        place = next((pid for word, pid in PLAN_PLACES.items() if word in area.lower()), "suburb")
+    pages: dict[str, dict] = {}
+    for step in data["steps"]:
+        if PLAN_BUSINESS[kind] not in step["businesses"] or place not in step["places"] or not step["sources"]:
+            continue
+        source = step["sources"][0]
+        page = pages.setdefault(
+            source["url"],
+            {"title": source["label"], "url": source["url"], "content": f"CHECKED BY DEVIATE on {data['checked']}."},
+        )
+        page["content"] += (
+            f"\n- {step['title']}. {step['why']} Office: {step['office']['name']}. "
+            f"Fee: {step['fee']['label']}. {step['tip']}"
+        )
+        if step["sources"][1:]:
+            page["content"] += " Also supported by: " + ", ".join(f"{s['label']} {s['url']}" for s in step["sources"][1:])
+    return list(pages.values())
 
 
 def check_keys() -> list[str]:
@@ -201,14 +256,17 @@ def sections_for(name: str, kind: str, where: str, area: str, stage: str) -> lis
             "key": "compliance",
             "title": compliance_title,
             "queries": license_queries,
+            "checked": checked_facts(kind, where, area),
             "instruction": (
                 f"Business: {who}. Write the '{compliance_title}' section: the food licenses, "
                 "permits, health inspections, food safety certificates (such as the Food Service "
                 "Sanitation Manager Certificate) and renewals that apply to this "
                 f"{t['noun']}, "
                 + ("in the order to tackle them when opening, " if opening else "")
-                + f"and which office handles each. Use {offices}. Note that this is general "
-                "guidance, not legal advice."
+                + f"and which office handles each. Use {offices}. Sources marked CHECKED BY DEVIATE were "
+                "checked by our team against official pages. When another source gives a different fee, "
+                "office or rule for the same thing, use the checked one and leave the other out. Note "
+                "that this is general guidance, not legal advice."
             ),
         },
     ]
@@ -268,7 +326,15 @@ def ask_claude(prompt: str, max_tokens: int = 3000, title: str = "") -> str:
 def build_section(section: dict) -> dict:
     """Search, then write. Errors stay inside the section so one failure never sinks the brief."""
     try:
-        results = gather(section["queries"])
+        checked = section.get("checked", [])
+        found = {r["url"]: r for r in gather(section["queries"])}
+        # When a search also finds a checked page, keep both: our facts first, then the page text.
+        results = [
+            {**c, "content": f"{c['content']}\nFrom the page itself:\n{found.pop(c['url'])['content']}"}
+            if c["url"] in found
+            else c
+            for c in checked
+        ] + list(found.values())
         if not results:
             return {**section, "text": "_No public sources found for this section._", "sources": []}
         text = ask_claude(

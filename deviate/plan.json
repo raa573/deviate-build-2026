@@ -1319,7 +1319,7 @@
       "id": "cottage-evanston",
       "phase": "Get licensed",
       "title": "Register your home kitchen with your local health department",
-      "why": "This community runs its own health department, so you register there, not with the county. You cannot sell to stores or restaurants. Renew every year.",
+      "why": "This community runs its own health department, so you register there, not with the county. Renew every year.",
       "office": {
         "name": "Evanston Health Department",
         "address": "",
@@ -1345,12 +1345,12 @@
       "help": [],
       "sources": [
         {
-          "label": "Evanston Health Department",
-          "url": "https://www.cityofevanston.org/residents/permits-licenses/food-establishment-license-application"
-        },
-        {
           "label": "Illinois Extension",
           "url": "https://extension.illinois.edu/cottage-food/food-operators"
+        },
+        {
+          "label": "Evanston Health Department",
+          "url": "https://www.cityofevanston.org/residents/permits-licenses/food-establishment-license-application"
         }
       ],
       "businesses": [
@@ -1414,7 +1414,7 @@
       "id": "cottage-skokie",
       "phase": "Get licensed",
       "title": "Register your home kitchen with your local health department",
-      "why": "This community runs its own health department, so you register there, not with the county. You cannot sell to stores or restaurants. Renew every year.",
+      "why": "This community runs its own health department, so you register there, not with the county. Renew every year.",
       "office": {
         "name": "Skokie Health and Human Services, Environmental Health",
         "address": "",
@@ -1440,12 +1440,12 @@
       "help": [],
       "sources": [
         {
-          "label": "Skokie Health and Human Services, Environmental Health",
-          "url": "https://www.skokie.org/1521/Cottage-Food-Operations"
-        },
-        {
           "label": "Illinois Extension",
           "url": "https://extension.illinois.edu/cottage-food/food-operators"
+        },
+        {
+          "label": "Skokie Health and Human Services, Environmental Health",
+          "url": "https://www.skokie.org/1521/Cottage-Food-Operations"
         }
       ],
       "businesses": [
@@ -1509,7 +1509,7 @@
       "id": "cottage-oakpark",
       "phase": "Get licensed",
       "title": "Register your home kitchen with your local health department",
-      "why": "This community runs its own health department, so you register there, not with the county. You cannot sell to stores or restaurants. Renew every year.",
+      "why": "This community runs its own health department, so you register there, not with the county. Renew every year.",
       "office": {
         "name": "Oak Park Department of Public Health",
         "address": "123 Madison St., Oak Park 60302",
@@ -1535,12 +1535,12 @@
       "help": [],
       "sources": [
         {
-          "label": "Oak Park Department of Public Health",
-          "url": "https://www.oak-park.us/Public-Safety/Public-Health/Environmental-Health"
-        },
-        {
           "label": "Illinois Extension",
           "url": "https://extension.illinois.edu/cottage-food/food-operators"
+        },
+        {
+          "label": "Oak Park Department of Public Health",
+          "url": "https://www.oak-park.us/Public-Safety/Public-Health/Environmental-Health"
         }
       ],
       "businesses": [
@@ -1604,7 +1604,7 @@
       "id": "cottage-stickney",
       "phase": "Get licensed",
       "title": "Register your home kitchen with your local health department",
-      "why": "This community runs its own health department, so you register there, not with the county. You cannot sell to stores or restaurants. Renew every year.",
+      "why": "This community runs its own health department, so you register there, not with the county. Renew every year.",
       "office": {
         "name": "Stickney Public Health District",
         "address": "",
@@ -1630,12 +1630,12 @@
       "help": [],
       "sources": [
         {
-          "label": "Stickney Public Health District",
-          "url": "https://stickneypublichealthdistrict.org/environmental.html"
-        },
-        {
           "label": "Illinois Extension",
           "url": "https://extension.illinois.edu/cottage-food/food-operators"
+        },
+        {
+          "label": "Stickney Public Health District",
+          "url": "https://stickneypublichealthdistrict.org/environmental.html"
         }
       ],
       "businesses": [
@@ -1986,7 +1986,7 @@
         "Your registration number on each label",
         "A sign at least 8 by 10 inches for your stall"
       ],
-      "tip": "You can ship within Illinois in tamper-evident packaging, but never across state lines.",
+      "tip": "Sell only directly to customers, never to stores or restaurants. You can ship within Illinois in tamper-evident packaging, but never across state lines.",
       "help": [],
       "sources": [
         {
