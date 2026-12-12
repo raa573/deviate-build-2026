@@ -84,7 +84,7 @@ progress { width:100%; height:8px; accent-color:var(--accent); display:block; ma
 <header class="top"><span>Deviate</span><span id="account"></span></header>
 <main>
   <ul class="trail" id="trail" aria-label="Your answers so far"></ul>
-  <section id="view"></section>
+  <section id="view"><p class="soft">Loading Deviate…</p></section>
   <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay.</footer>
 </main>
 <script>
@@ -441,7 +441,7 @@ function questionBox() {
   return el("section", { className: "ask" }, el("h2", {}, "Stuck on this step?"), el("p", { className: "soft" }, "Ask a question. We search official city, county and state sites for the answer."), f, out);
 }
 
-api("/api/options").then(async o => { opts = o; await loadMe(); next(); }).catch(e => $("view").append(el("p", { className: "warn" }, e.message)));
+api("/api/options").then(async o => { opts = o; await loadMe(); next(); }).catch(e => $("view").replaceChildren(el("p", { className: "warn" }, e.message)));
 </script>
 </body>
 </html>
