@@ -52,7 +52,9 @@ body[data-screen=step] .deco { display:none; }
 
 /* ---- The page beside it. ---- */
 .page { min-width:0; display:flex; flex-direction:column; padding:0 clamp(20px,5vw,72px); }
-.top { min-height:74px; display:flex; justify-content:flex-end; align-items:center; }
+.top { min-height:74px; display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:flex-end; align-items:center; }
+.top > a { color:var(--ink); font-weight:700; text-decoration-color:var(--orange); text-decoration-thickness:2px; }
+.top > a:hover, .top > a[aria-current] { color:var(--orange-deep); }
 #account { font-size:15px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
 main { width:100%; max-width:720px; margin:0 auto; flex:1; display:flex; flex-direction:column; }
 #view, article { flex:1; }
@@ -154,7 +156,24 @@ dt { color:var(--soft); font-size:15px; padding-top:1px; } dd { margin:0; min-wi
 .ask h2 { margin-top:26px; }
 .answer { white-space:pre-line; }
 .md { overflow-wrap:anywhere; } .md ul, .md ol { margin:0 0 12px; } .md li { margin-bottom:6px; } .md p { max-width:none; }
-footer { margin-top:64px; border-top:1px solid var(--line); padding:20px 0 44px; }
+footer { margin-top:64px; border-top:1px solid var(--line); padding:20px 0 96px; }
+
+/* ---- Ask Deviate: the question button that stays in the corner of every page. ---- */
+#ask-open { position:fixed; right:22px; bottom:22px; z-index:40; background:var(--ink); box-shadow:0 8px 24px rgba(31,29,25,.3); }
+#ask-open:hover { background:var(--orange); }
+#ask-panel { position:fixed; right:22px; bottom:22px; z-index:41; width:min(420px,calc(100vw - 24px)); height:min(600px,calc(100dvh - 44px)); display:flex; flex-direction:column; background:var(--paper); border:2px solid var(--ink); border-radius:10px; overflow:hidden; box-shadow:0 14px 40px rgba(31,29,25,.3); }
+.ask-head { display:flex; gap:12px; justify-content:space-between; align-items:flex-start; background:var(--ink); color:var(--cream); padding:16px 18px; }
+.ask-head b { display:block; font:800 22px/1.1 var(--display); font-stretch:84%; }
+.ask-head small { display:block; margin-top:4px; font-size:14px; line-height:1.35; opacity:.85; }
+.ask-x { background:none; border:0; color:inherit; font-size:28px; line-height:1; padding:0 4px; cursor:pointer; }
+.ask-x:focus-visible { outline-color:var(--cream); }
+.ask-log { flex:1; min-height:0; overflow-y:auto; padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
+.ask-msg { max-width:92%; padding:11px 14px; border-radius:8px; font-size:16px; line-height:1.45; }
+.ask-msg p { margin:0; max-width:none; } .ask-msg ul { margin-top:8px; }
+.ask-msg.bot { align-self:flex-start; background:var(--cream); border:1px solid var(--line); }
+.ask-msg.me { align-self:flex-end; background:var(--orange-wash); }
+.ask-form { display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--line); }
+.ask-form input { flex:1; }
 
 /* ---- About page. ---- */
 .lede { font-size:21px; line-height:1.45; }
@@ -193,6 +212,7 @@ ul.plain span { color:var(--soft); }
   .trail button { padding:6px 12px; border:1px solid var(--cream); border-radius:6px; font-size:14px; }
   .trail button b { display:inline; font-size:inherit; }
   .top { min-height:52px; }
+  #ask-open, #ask-panel { right:12px; bottom:12px; }
   body[data-screen=start] #view { justify-content:flex-start; padding-top:0; }
   .steps .step { padding-left:48px; }
   .steps .step::before { width:32px; height:32px; font-size:15px; top:13px; }
@@ -202,6 +222,6 @@ ul.plain span { color:var(--soft); }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; } }
 @media print {
   body { display:block; }
-  .rail, .top, .btn, .ask, .row, .walk { display:none !important; }
+  .rail, .top, .btn, .ask, .row, .walk, #ask-panel { display:none !important; }
   .summary, .promise { background:none; color:inherit; border:1.5px solid var(--ink); }
 }

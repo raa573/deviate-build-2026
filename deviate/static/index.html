@@ -26,7 +26,7 @@
   <svg class="deco" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0-1 .21-.364.866-.5.42 0 .866.5.21.364 0 1-.21.364-.866.5-.42 0-.866-.5-.21-.364z"/></svg>
 </aside>
 <div class="page">
-  <header class="top"><span id="account"></span></header>
+  <header class="top"><a href="/about">About us</a><span id="account"></span></header>
   <main>
     <section id="view"><p class="soft">Loading Deviate…</p></section>
     <footer class="small soft">Deviate is a guide, not legal advice, and isn't run by any government. Confirm fees with the office before you pay. <a href="/about">About us</a></footer>
@@ -392,5 +392,6 @@ function questionBox() {
 
 api("/api/options").then(async o => { opts = o; await loadMe(); next(); }).catch(e => $("view").replaceChildren(el("p", { className: "warn" }, e.message)));
 </script>
+<script src="/static/ask.js" defer></script>
 </body>
 </html>
