@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "deviate/app.py": {
+      "maxDuration": 120,
+      "excludeFiles": "{tests/**,docs/**,quickstart/**,langchain-deepagents/**,main-street-scout/web/**,.agents/**,.claude/**}"
+    }
+  }
+}
